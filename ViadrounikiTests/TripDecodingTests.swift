@@ -2,9 +2,6 @@ import Foundation
 import Testing
 @testable import Viadrouniki
 
-private struct ListResponse: Decodable { let data: [Trip] }
-private struct DetailResponse: Decodable { let data: Trip }
-
 struct TripDecodingTests {
     @Test func decodesTripsList() throws {
         let data = try loadFixture("trips-list")
