@@ -13,7 +13,3 @@ func loadFixture(_ name: String) throws -> Data {
     )
     return try Data(contentsOf: url)
 }
-
-struct DetailResponse: Decodable { let data: Trip }
-
-struct ListResponse: Decodable { let data: [Trip] }

@@ -5,7 +5,7 @@ import Testing
 struct PhotoDecodingTests {
     @Test func decodesPhotosFromTripDetail() throws {
         let data = try loadFixture("trip-detail")
-        let response = try JSONDecoder.api.decode(DetailResponse.self, from: data)
+        let response = try JSONDecoder.api.decode(DataEnvelope<Trip>.self, from: data)
 
         let mainPhoto = response.data.mainPhoto
         #expect(mainPhoto.id == 7920)
