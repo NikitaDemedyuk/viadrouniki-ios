@@ -5,7 +5,7 @@ import Testing
 struct TripDecodingTests {
     @Test func decodesTripsList() throws {
         let data = try loadFixture("trips-list")
-        let trips = try JSONDecoder.api.decode(ListResponse.self, from: data).data
+        let trips = try JSONDecoder.api.decode(PageEnvelope<Trip>.self, from: data).data
         #expect(trips.count == 2)
 
         let trip = try #require(trips.first)
@@ -18,7 +18,7 @@ struct TripDecodingTests {
 
     @Test func decodesTripDetail() throws {
         let data = try loadFixture("trip-detail-edge")
-        let trip = try JSONDecoder.api.decode(DetailResponse.self, from: data).data
+        let trip = try JSONDecoder.api.decode(DataEnvelope<Trip>.self, from: data).data
         #expect(trip.tripDescription == "Vedra 73 trip around Belarus")
 
         let expectedStartDate: TimeInterval = 1_792_886_400.123
