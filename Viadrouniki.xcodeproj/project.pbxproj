@@ -21,33 +21,9 @@
 		114A576430893E4A00ED0C08 /* Viadrouniki.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Viadrouniki.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		116CA31430BD838600C5DCCF /* Exceptions for "ViadrounikiTests" folder in "ViadrounikiTests" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"Resources/error-not-found-no-code.json",
-			);
-			target = 1109E883309FBDB500B0348C /* ViadrounikiTests */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
-/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-		116CA31530BD838600C5DCCF /* Exceptions for "ViadrounikiTests" folder in "Compile Sources" phase from "ViadrounikiTests" target */ = {
-			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
-			buildPhase = 1109E880309FBDB500B0348C /* Sources */;
-			membershipExceptions = (
-				"Resources/error-not-found-no-code.json",
-			);
-		};
-/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		1109E885309FBDB500B0348C /* ViadrounikiTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				116CA31430BD838600C5DCCF /* Exceptions for "ViadrounikiTests" folder in "ViadrounikiTests" target */,
-				116CA31530BD838600C5DCCF /* Exceptions for "ViadrounikiTests" folder in "Compile Sources" phase from "ViadrounikiTests" target */,
-			);
 			path = ViadrounikiTests;
 			sourceTree = "<group>";
 		};
@@ -376,7 +352,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = Viadrouniki/Resources/PreviewData;
+				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = HWG25L3MNF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -409,7 +385,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = Viadrouniki/Resources/PreviewData;
+				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = HWG25L3MNF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
