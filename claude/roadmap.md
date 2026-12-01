@@ -78,6 +78,7 @@
 | 1.2 (#7) | 16–22 ноября | 25 ноября | — |
 | 2.1 (#8) | 23–29 ноября | 29 ноября | — |
 | 2.4 (#13) | 23–29 ноября | 30 ноября | — |
+| 2.5 (#18) | 30 ноября – 6 декабря | 1 декабря | — |
  
 К концу недели 16–22 ноября 0.5, 1.1 и 1.2 отстают от плана на 1–3 дня. Это не повод догонять двойной нагрузкой: по правилу ниже сдвигаем следующие шаги и режем по списку.
  
@@ -285,7 +286,7 @@ ViadrounikiTests/
  
 ## Состояние на 1 декабря 2026
  
-- Смержены шаги 0.1–0.5, 1.1, 1.2, 2.1 и 2.4 (PR #1–#8 и #13), `main` = `fc6aaaf` (PR #16, roadmap). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Следующий шаг — 2.5 (HTTP-клиент).
+- Смержены шаги 0.1–0.5, 1.1, 1.2, 2.1, 2.4 и 2.5 (PR #1–#8, #13 и #18). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Следующий шаг — 2.6 (сервис маршрутов и composition root).
 - Минимальная iOS 18.0, `.swiftformat` и target закоммичены, master → main.
 - Проект Xcode 27: папки синхронизируются с диском (FileSystemSynchronizedRootGroup).
 - Включены Default Actor Isolation = MainActor и Approachable Concurrency (оставить). Следствие: типы приложения без пометки считаются `@MainActor`; чистые данные и константы помечаются `nonisolated`, когда их читает неизолированный код (см. «Отложенные решения»).
@@ -652,9 +653,10 @@ ViadrounikiTests/
 |---|---|---|
 | [2.1 / #8](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/8) | модели `Photo` и `Trip`, фикстуры | ✅ смержен 29.11.2026 (`a3c82dd`) |
 | [2.4 / #13](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/13) | обёртки ответов и пагинация | ✅ смержен 30.11.2026 (`58badbd`) |
+| [2.5 / #18](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/18) | HTTP-клиент, `APIError`, тесты на `URLProtocol` | ✅ |
  
 ## Шаг 2.1 — Модели `Photo` и `Trip`, JSON-фикстуры ✅
-⏱ 2 ч · ветка `feat/trip-models` · PR: `feat: add Trip and Photo models with decoding tests`
+⏱ 2 ч · ветка `feat/trip-models` · PR: `feat: add Trip and Photo models with decoding test``s`
  
 **Чему научишься**
 - Декодировать JSON через `Codable` и `JSONDecoder`
@@ -777,7 +779,7 @@ ViadrounikiTests/
  
 ---
  
-## Шаг 2.5 — HTTP-клиент
+## Шаг 2.5 — HTTP-клиент ✅
 ⏱ 2 ч · ветка `feat/http-client` · PR: `feat: add HTTP client with typed errors`
  
 **Чему научишься**
