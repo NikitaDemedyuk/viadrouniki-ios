@@ -22,6 +22,12 @@ jobs:
       - name: Xcode version
         run: xcodebuild -version
 
+      - name: List of available runtimes
+        run: xcrun simctl list runtimes available
+
+      - name: List of available devices
+        run: xcrun simctl list devices available
+
       - name: Run tests
         run: |
           xcodebuild test \
