@@ -653,10 +653,10 @@ ViadrounikiTests/
 |---|---|---|
 | [2.1 / #8](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/8) | модели `Photo` и `Trip`, фикстуры | ✅ смержен 29.11.2026 (`a3c82dd`) |
 | [2.4 / #13](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/13) | обёртки ответов и пагинация | ✅ смержен 30.11.2026 (`58badbd`) |
-| [2.5 / #XX](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/XX) | HTTP-клиент, `APIError`, тесты на `URLProtocol` | ✅ |
+| [2.5 / #18](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/18) | HTTP-клиент, `APIError`, тесты на `URLProtocol` | ✅ |
  
 ## Шаг 2.1 — Модели `Photo` и `Trip`, JSON-фикстуры ✅
-⏱ 2 ч · ветка `feat/trip-models` · PR: `feat: add Trip and Photo models with decoding tests`
+⏱ 2 ч · ветка `feat/trip-models` · PR: `feat: add Trip and Photo models with decoding test``s`
  
 **Чему научишься**
 - Декодировать JSON через `Codable` и `JSONDecoder`
