@@ -1,4 +1,5 @@
 import Foundation
+import Testing
 
 final nonisolated class StubURLProtocol: URLProtocol {
     struct Stub {
@@ -11,6 +12,8 @@ final nonisolated class StubURLProtocol: URLProtocol {
 
     nonisolated(unsafe) static var stub: Stub?
 
+    nonisolated(unsafe) static var lastRequest: URLRequest?
+
     override class func canInit(with _: URLRequest) -> Bool {
         true
     }
@@ -20,6 +23,8 @@ final nonisolated class StubURLProtocol: URLProtocol {
     }
 
     override func startLoading() {
+        Self.lastRequest = request
+
         guard let stub = Self.stub,
               let url = request.url,
               let response = HTTPURLResponse(
