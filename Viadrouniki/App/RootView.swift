@@ -1,10 +1,12 @@
 import SwiftUI
 
 struct RootView: View {
+    let dependencies: AppDependencies
+
     var body: some View {
         TabView {
             Tab("Trips", systemImage: "map") {
-                TripsView()
+                TripsView(tripsService: dependencies.tripsService)
             }
             Tab("Points", systemImage: "mappin.and.ellipse") {
                 PointsView()
@@ -20,5 +22,5 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView()
+    RootView(dependencies: AppDependencies(tripsService: MockTripsService()))
 }

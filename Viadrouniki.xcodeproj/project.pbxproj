@@ -21,6 +21,18 @@
 		114A576430893E4A00ED0C08 /* Viadrouniki.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Viadrouniki.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		111D92E730C05A6A00D33B0F /* Exceptions for "Viadrouniki" folder in "ViadrounikiTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				"Resources/PreviewData/trip-detail.json",
+				"Resources/PreviewData/trips-empty.json",
+				"Resources/PreviewData/trips-list.json",
+			);
+			target = 1109E883309FBDB500B0348C /* ViadrounikiTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		1109E885309FBDB500B0348C /* ViadrounikiTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -29,6 +41,9 @@
 		};
 		114A576630893E4A00ED0C08 /* Viadrouniki */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				111D92E730C05A6A00D33B0F /* Exceptions for "Viadrouniki" folder in "ViadrounikiTests" target */,
+			);
 			path = Viadrouniki;
 			sourceTree = "<group>";
 		};
