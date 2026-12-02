@@ -8,7 +8,8 @@ nonisolated struct LiveTripsService: TripsService {
     private static let sortBy = "start_date"
 
     func fetchTrip(slug: String) async throws -> Trip {
-        let response: DataEnvelope<Trip> = try await httpClient.get(Endpoint(path: "trips/\(slug)"))
+        let response: DataEnvelope<Trip> = try await httpClient
+            .get(Endpoint(path: "trips/slug/\(slug)"))
 
         return response.data
     }

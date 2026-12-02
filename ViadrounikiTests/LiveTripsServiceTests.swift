@@ -28,9 +28,8 @@ extension StubbedNetworkTests {
 
             let url = try #require(StubURLProtocol.lastRequest?.url)
             let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
-            // 2. #expect: components?.path равен "/v1/trips"
             #expect(components?.path == "/v1/trips")
-            // 3. из components?.queryItems собери словарь [имя: значение]
+
             let items = components?.queryItems ?? []
             let parameters = Dictionary(uniqueKeysWithValues: items
                 .map { ($0.name, $0.value ?? "") })
@@ -41,6 +40,35 @@ extension StubbedNetworkTests {
                 "per_page": "18",
                 "locale": "ru"
             ])
+        }
+
+        @Test func fetchTripSendsExpectedRequest() async throws {
+            StubURLProtocol.lastRequest = nil
+            StubURLProtocol.stub = try .init(
+                statusCode: 200,
+                headers: ["Content-Type": "application/json"],
+                data: loadFixture("trip-detail")
+            )
+
+            _ = try await makeService().fetchTrip(slug: "vedra-73")
+
+            let url = try #require(StubURLProtocol.lastRequest?.url)
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
+            #expect(components?.path == "/v1/trips/slug/vedra-73")
+            #expect(components?.queryItems == nil)
+        }
+
+        @Test func fetchTripExpectedResponse() async throws {
+            StubURLProtocol.lastRequest = nil
+            StubURLProtocol.stub = try .init(
+                statusCode: 200,
+                headers: ["Content-Type": "application/json"],
+                data: loadFixture("trip-detail")
+            )
+
+            let trip = try await makeService().fetchTrip(slug: "vedra-73")
+            #expect(trip.slug == "vedra-73")
+            #expect(trip.number == 73)
         }
     }
 }
