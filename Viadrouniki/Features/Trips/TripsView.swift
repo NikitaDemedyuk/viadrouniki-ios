@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct TripsView: View {
+    let tripsService: any TripsService
+
     var body: some View {
         NavigationStack {
             ContentUnavailableView(
@@ -13,5 +15,5 @@ struct TripsView: View {
 }
 
 #Preview {
-    TripsView()
+    TripsView(tripsService: MockTripsService())
 }
