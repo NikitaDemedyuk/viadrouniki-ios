@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Viadrouniki
 
-struct EnvelopeDecodingTests {
+struct PaginatedAndSingleDecodingTests {
     @Test func decodesTripDetail() throws {
         let data = try loadFixture("trip-detail")
         let response = try JSONDecoder.api.decode(Single<Trip>.self, from: data)
