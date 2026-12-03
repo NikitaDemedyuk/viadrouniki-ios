@@ -35,11 +35,11 @@ nonisolated struct MockTripsService: TripsService {
 
     func fetchTrip(slug _: String) async throws -> Trip {
         try await applyBehavior()
-        let response: DataEnvelope<Trip> = try load("trip-detail")
+        let response: Single<Trip> = try load("trip-detail")
         return response.data
     }
 
-    func fetchTrips(page _: Int, sortOrder _: TripSortOrder) async throws -> PageEnvelope<Trip> {
+    func fetchTrips(page _: Int, sortOrder _: TripSortOrder) async throws -> Paginated<Trip> {
         try await applyBehavior()
         return try load("trips-list")
     }
