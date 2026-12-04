@@ -80,6 +80,7 @@
 | 2.4 (#13) | 23–29 ноября | 30 ноября | — |
 | 2.5 (#18) | 30 ноября – 6 декабря | 1 декабря | — |
 | 2.6 (#19) | 30 ноября – 6 декабря | 3 декабря | — |
+| 2.7 (#21) | 7–13 декабря | 4 декабря | — |
  
 К концу недели 16–22 ноября 0.5, 1.1 и 1.2 отстают от плана на 1–3 дня. Это не повод догонять двойной нагрузкой: по правилу ниже сдвигаем следующие шаги и режем по списку.
  
@@ -285,9 +286,9 @@ ViadrounikiTests/
 - компоненты до 1 февраля живут внутри фич; вынос в `DesignSystem/Components/` — после, при втором использовании (шаги 1.3–1.5 ⏸).
 Иконки вкладок: Trips `map`, Points `mappin.and.ellipse`, Cars `car`, Profile `person.crop.circle`.
  
-## Состояние на 3 декабря 2026
+## Состояние на 4 декабря 2026
  
-- Смержены шаги 0.1–0.5, 1.1, 1.2, 2.1, 2.4, 2.5 и 2.6 (PR #1–#8, #13, #18 и #19). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Следующий шаг — 2.7 (состояние загрузки и страницы).
+- Смержены шаги 0.1–0.5, 1.1, 1.2, 2.1, 2.4, 2.5, 2.6 и 2.7 (PR #1–#8, #13, #18, #19 и #21). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Следующий шаг — 3.1 (`TripsViewModel`).
 - Минимальная iOS 18.0, `.swiftformat` и target закоммичены, master → main.
 - Проект Xcode 27: папки синхронизируются с диском (FileSystemSynchronizedRootGroup).
 - Включены Default Actor Isolation = MainActor и Approachable Concurrency (оставить). Следствие: типы приложения без пометки считаются `@MainActor`; чистые данные и константы помечаются `nonisolated`, когда их читает неизолированный код (см. «Отложенные решения»).
@@ -656,6 +657,7 @@ ViadrounikiTests/
 | [2.4 / #13](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/13) | обёртки ответов и пагинация | ✅ смержен 30.11.2026 (`58badbd`) |
 | [2.5 / #18](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/18) | HTTP-клиент, `APIError`, тесты на `URLProtocol` | ✅ |
 | [2.6 / #19](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/19) | сервис маршрутов (Live и Mock), `AppDependencies`, тесты | ✅ |
+| [2.7 / #21](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/21) | `LoadState`, `LoadError`, `PagedList`, тесты | ✅ |
  
 ## Шаг 2.1 — Модели `Photo` и `Trip`, JSON-фикстуры ✅
 ⏱ 2 ч · ветка `feat/trip-models` · PR: `feat: add Trip and Photo models with decoding test``s`
@@ -840,7 +842,7 @@ ViadrounikiTests/
  
 ---
  
-## Шаг 2.7 — Состояние загрузки и страницы
+## Шаг 2.7 — Состояние загрузки и страницы ✅
 ⏱ 1,5 ч · ветка `feat/load-state` · PR: `feat: add LoadState and PagedList`
  
 **Чему научишься**
@@ -850,7 +852,7 @@ ViadrounikiTests/
  
 **Теория**
 - Состояние экрана списка: `idle / loading / loaded / empty / failed`. Не храни `isLoading` и `error` отдельными переменными, они могут противоречить друг другу (это та же причина, что и в Dart).
-- `PagedList<Item>`: структура с `items`, `currentPage`, `lastPage`, `isLoadingMore`. Чистая функция `append(_ page: Paginated<Item>)` и `hasMore`.
+- `PagedList<Item>`: структура с `items` и `meta` (`PageMeta`: текущая и последняя страница). Чистая функция `append(_ page: Paginated<Item>)` и `hasMore`. Флага `isLoadingMore` в ней нет: состояние подгрузки живёт во ViewModel (3.1) отдельным enum, потому что булев флаг не выражает «подгрузка упала».
 - Положи это в `Core/` (без SwiftUI), чтобы использовать в Trips, Points и потом в Cars.
 - Тип `Error` внутри enum неудобно сравнивать; храни понятное сообщение или свой `LoadError`.
 **Задание**
