@@ -28,5 +28,5 @@ nonisolated struct PagedList<Item: Identifiable & Decodable> {
     }
 }
 
-extension PagedList: Equatable where Item: Equatable {}
-extension PagedList: Sendable where Item: Sendable {}
+nonisolated extension PagedList: Equatable where Item: Equatable {}
+nonisolated extension PagedList: Sendable where Item: Sendable {}

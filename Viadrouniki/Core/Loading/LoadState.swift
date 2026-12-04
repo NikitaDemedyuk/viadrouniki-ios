@@ -7,6 +7,6 @@ nonisolated enum LoadState<Value> {
     case failed(LoadError)
 }
 
-extension LoadState: Equatable where Value: Equatable {}
+nonisolated extension LoadState: Equatable where Value: Equatable {}
 
-extension LoadState: Sendable where Value: Sendable {}
+nonisolated extension LoadState: Sendable where Value: Sendable {}
