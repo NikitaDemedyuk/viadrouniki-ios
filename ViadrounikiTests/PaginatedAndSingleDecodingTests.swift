@@ -2,16 +2,16 @@ import Foundation
 import Testing
 @testable import Viadrouniki
 
-struct EnvelopeDecodingTests {
+struct PaginatedAndSingleDecodingTests {
     @Test func decodesTripDetail() throws {
         let data = try loadFixture("trip-detail")
-        let response = try JSONDecoder.api.decode(DataEnvelope<Trip>.self, from: data)
+        let response = try JSONDecoder.api.decode(Single<Trip>.self, from: data)
         #expect(response.data.slug == "vedra-73")
     }
 
     @Test func decodesPageMeta() throws {
         let data = try loadFixture("trips-list")
-        let response = try JSONDecoder.api.decode(PageEnvelope<Trip>.self, from: data)
+        let response = try JSONDecoder.api.decode(Paginated<Trip>.self, from: data)
         #expect(response.data.count == 2)
 
         #expect(response.meta.currentPage == 1)
@@ -22,7 +22,7 @@ struct EnvelopeDecodingTests {
 
     @Test func decodesEmptyPage() throws {
         let data = try loadFixture("trips-empty")
-        let response = try JSONDecoder.api.decode(PageEnvelope<Trip>.self, from: data)
+        let response = try JSONDecoder.api.decode(Paginated<Trip>.self, from: data)
         #expect(response.data.isEmpty)
         #expect(!response.meta.hasNextPage)
     }

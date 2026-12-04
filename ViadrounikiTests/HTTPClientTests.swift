@@ -19,7 +19,7 @@ extension StubbedNetworkTests {
                 data: loadFixture("trips-list")
             )
 
-            let page: PageEnvelope<Trip> = try await makeClient().get(Endpoint(path: "trips"))
+            let page: Paginated<Trip> = try await makeClient().get(Endpoint(path: "trips"))
 
             #expect(page.meta.lastPage == 25)
             #expect(page.data.count == 2)
@@ -29,7 +29,7 @@ extension StubbedNetworkTests {
             StubURLProtocol.stub = .init(statusCode: 401, headers: [:], data: Data())
 
             do {
-                let _: PageEnvelope<Trip> = try await makeClient().get(Endpoint(path: "trips"))
+                let _: Paginated<Trip> = try await makeClient().get(Endpoint(path: "trips"))
                 Issue.record("Expected an error, but the request succeeded")
             } catch let error as APIError {
                 guard case .unauthorized = error else {
@@ -49,7 +49,7 @@ extension StubbedNetworkTests {
             )
 
             do {
-                let _: PageEnvelope<Trip> = try await makeClient().get(Endpoint(path: "trips"))
+                let _: Paginated<Trip> = try await makeClient().get(Endpoint(path: "trips"))
                 Issue.record("Expected an error, but the request succeeded")
             } catch let error as APIError {
                 guard case let .server(status, code, message) = error else {
@@ -73,7 +73,7 @@ extension StubbedNetworkTests {
             )
 
             do {
-                let _: PageEnvelope<Trip> = try await makeClient().get(Endpoint(path: "trips"))
+                let _: Paginated<Trip> = try await makeClient().get(Endpoint(path: "trips"))
                 Issue.record("Expected an error, but the request succeeded")
             } catch let error as APIError {
                 guard case .decoding = error else {
@@ -95,7 +95,7 @@ extension StubbedNetworkTests {
 
             let client = makeClient()
             let task = Task {
-                let _: PageEnvelope<Trip> = try await client.get(Endpoint(path: "trips"))
+                let _: Paginated<Trip> = try await client.get(Endpoint(path: "trips"))
             }
 
             task.cancel()
