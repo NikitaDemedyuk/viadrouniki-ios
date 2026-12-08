@@ -248,4 +248,42 @@ struct TripsViewModelTests {
             Issue.record("Expected .idle")
         }
     }
+
+    @Test func loadFirstPageCancellationDoesNotFail() async {
+        let service = ControlledTripsService(tripsResult: .failure(CancellationError()))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        if case .idle = viewModel.state {
+        } else {
+            Issue.record("Expected .idle")
+        }
+    }
+
+    @Test func loadMoreCancellationKeepsListAndAllowsRetry() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        service.resultsByPage[2] = .failure(CancellationError())
+
+        let lastTrip = try #require(content.trips.items.last)
+        await viewModel.loadMore(after: lastTrip)
+
+        guard case let .loaded(updatedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(updatedContent.trips.items.count == page1.data.count)
+
+        if case .idle = updatedContent.loadMoreState {} else {
+            Issue.record("Expected .idle")
+        }
+    }
 }

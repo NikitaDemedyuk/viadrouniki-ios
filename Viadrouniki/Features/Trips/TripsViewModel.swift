@@ -31,6 +31,8 @@ final class TripsViewModel {
             var list = PagedList<Trip>()
             list.append(paginated)
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
+        } catch is CancellationError {
+            state = .idle
         } catch {
             state = .failed(LoadError(error))
         }
@@ -66,6 +68,9 @@ final class TripsViewModel {
             let paginated = try await service.fetchTrips(page: nextPage, sortOrder: .desc)
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
+        } catch is CancellationError {
+            updatedContent.loadMoreState = .idle
+            state = .loaded(updatedContent)
         } catch {
             updatedContent.loadMoreState = .failed(LoadError(error))
             state = .loaded(updatedContent)
