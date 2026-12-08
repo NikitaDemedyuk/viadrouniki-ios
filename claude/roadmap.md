@@ -274,7 +274,7 @@ Viadrouniki/
 ├── DesignSystem/
 │   └── Tokens/       до 1 февраля только цвета, отступы, радиусы (Spacing и Radius лежат здесь с 1.2)
 └── Resources/        Assets.xcassets, Localizable.xcstrings, PreviewData
-ViadrounikiTests/
+ViadrounikiTests/     зеркалит структуру Viadrouniki/ (Core/…, Features/…); общие помощники — в Support/
 ```
  
 Правила:
@@ -284,12 +284,13 @@ ViadrounikiTests/
 - View не знает про сеть, ViewModel получает сервис через протокол (без синглтонов `.shared`);
 - имена: `TripsView` (корень вкладки), `TripDetailView`, `TripsViewModel`; машины — `Car` во всех слоях;
 - `NavigationStack` — внутри экрана каждой вкладки, `RootView` — только `TabView` (iOS 18 `Tab` API);
+- структура `ViadrounikiTests/` повторяет структуру `Viadrouniki/`: тест лежит в той же по пути папке, что и тестируемый код (`Core/Networking/`, `Core/Models/`, `Features/Trips/` …), а моки, стабы и фикстуры — в `Support/`. Новые тесты сразу кладём по этому правилу (шаг 0.6 приводит к нему уже написанные);
 - компоненты до 1 февраля живут внутри фич; вынос в `DesignSystem/Components/` — после, при втором использовании (шаги 1.3–1.5 ⏸).
 Иконки вкладок: Trips `map`, Points `mappin.and.ellipse`, Cars `car`, Profile `person.crop.circle`.
  
 ## Состояние на 8 декабря 2026
  
-- Смержены шаги 0.1–0.5, 1.1, 1.2, 2.1, 2.4, 2.5, 2.6 и 2.7 (PR #1–#8, #13, #18, #19 и #21). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Шаг 3.1 (`TripsViewModel`: загрузка, подгрузка, `refresh`, отмена, защита от устаревших ответов первой страницы) готов, PR #22. Следующий шаг — 3.2 (`TripsView`).
+- Смержены шаги 0.1–0.6, 1.1, 1.2, 2.1, 2.4, 2.5, 2.6 и 2.7 (PR #1–#8, #13, #18, #19, #21 и #23). M0 (проверка API через curl и журнал решений) закрыт: PR #11, `docs/decisions.md`. Шаг 3.1 (`TripsViewModel`: загрузка, подгрузка, `refresh`, отмена, защита от устаревших ответов первой страницы) готов, PR #22. Шаг 0.6 (тесты разложены по папкам, как `Viadrouniki/`, PR #23) смержен 8 декабря. Следующий шаг — 3.2 (`TripsView`).
 - Минимальная iOS 18.0, `.swiftformat` и target закоммичены, master → main.
 - Проект Xcode 27: папки синхронизируются с диском (FileSystemSynchronizedRootGroup).
 - Включены Default Actor Isolation = MainActor и Approachable Concurrency (оставить). Следствие: типы приложения без пометки считаются `@MainActor`; чистые данные и константы помечаются `nonisolated`, когда их читает неизолированный код (см. «Отложенные решения»).
@@ -311,6 +312,7 @@ ViadrounikiTests/
 | [0.3 / #3](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/3) | chore/test-target | Unit Test таргет на Swift Testing | ✅ смержен 09.11.2026 (`492fc00`) |
 | [0.4 / #4](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/4) | chore/pr-template | шаблон PR, настройки репозитория | ✅ смержен 12.11.2026 (`7ac96e4`) |
 | [0.5 / #5](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/5) | chore/ci | GitHub Actions + ruleset на `main` | ✅ смержен 23.11.2026 (`189fe95`) |
+| [0.6 / #23](https://github.com/NikitaDemedyuk/viadrouniki-ios/pull/23) | chore/tests-structure | разложить файлы `ViadrounikiTests/` по папкам, как в `Viadrouniki/` | ✅ смержен 08.12.2026 |
  
 Уже сделано до PR: минимальная iOS 18.0, `.swiftformat` и target закоммичены, master → main. Подход: GitHub Flow — `main` всегда собирается; ветки `feat/…`, `fix/…`, `chore/…`; squash merge (в прототипе был develop + замороженный main, для одного разработчика лишнее).
  
@@ -409,6 +411,53 @@ ViadrounikiTests/
  
 ---
  
+## Шаг 0.6 — Структура тестового таргета ✅
+⏱ 0,5 ч · ветка `chore/tests-structure` · PR: `chore: group tests by layer and feature`
+
+*Шаг смержен (PR #23, 08.12.2026). Небольшой шаг «навести порядок», добавлен 8 декабря 2026 (решение Никиты). В бюджет и расписание не входит, не режется и не откладывается на ⏸: чем позже, тем больше файлов переезжать. Лучше сделать до 3.2, пока тестов 10–15 файлов.*
+
+**Зачем.** Сейчас `Viadrouniki/` разложен по слоям и фичам, а `ViadrounikiTests/` почти плоский (лежит всё в корне, кроме `Features/Trips/` и `Support/`). Единая структура: по пути теста сразу ясно, что он проверяет, и новые тесты (3.2, 3.3, 3.5, 5.1) сразу попадают в нужное место.
+
+**Чему научишься**
+- Переносить файлы в проекте с синхронизируемыми папками (`FileSystemSynchronizedRootGroup`): Xcode сам подхватывает диск, `project.pbxproj` править не надо
+- Переносить файлы через `git mv`, чтобы история сохранялась
+
+**Целевая структура** (предложение, можешь поправить):
+
+```
+ViadrounikiTests/
+├── Core/
+│   ├── Loading/      LoadErrorTests, LoadStateTests, PagedListTests
+│   ├── Models/       PhotoDecodingTests, TripDecodingTests
+│   ├── Networking/   EndpointTests, HTTPClientTests, PaginatedAndSingleDecodingTests, StubbedNetworkTests
+│   └── Services/     LiveTripsServiceTests
+├── Features/
+│   └── Trips/        TripsViewModelTests (уже на месте)
+├── Support/          ControlledTripsService, StubURLProtocol, Fixtures
+└── Resources/        JSON-фикстуры (остаются как есть: зеркалят Viadrouniki/Resources)
+```
+
+**Задание**
+- [ ] Ветка `chore/tests-structure` от свежего `main`
+- [ ] Создай папки и перенеси файлы через `git mv` (в Finder тоже можно, но тогда `git` увидит удаление и добавление; проверь `git status`, он должен показать `renamed`)
+- [ ] `ViadrounikiTests.swift` (смоук-тест и `maxOfTwo` из 0.3): решить, что с ним делать. Либо удалить («smoke-тест потом удалим» из 0.3), либо оставить в корне. Реши сам и запиши в PR
+- [ ] Проверь, что тест-таргет собирается и все тесты зелёные (`Cmd+U` и `xcodebuild test`); число тестов то же, что до переноса
+- [ ] `git restore Viadrouniki.xcodeproj/project.pbxproj`, если Xcode поднял `objectVersion`
+- [ ] Хук и CI проходят
+
+**Подсказки**
+- Содержимое файлов не менять: PR должен состоять только из переименований (и, возможно, удаления смоук-теста). Так ревью занимает минуту, а `git log --follow` не теряет историю.
+- Фикстуры ищутся по имени без подпапки (`Bundle.url(forResource:withExtension:)` в `Fixtures.swift`), поэтому JSON из `Resources/` не трогаем. Если перенесёшь их, проверь, что все тесты с фикстурами по-прежнему зелёные.
+- Если Xcode после переноса «потерял» файл, закрой и открой проект: синхронизируемая папка перечитывается с диска.
+
+**Проверь себя**
+1. Почему при переносе файлов в Xcode 16+ не нужно править `project.pbxproj`? (Подсказка: `FileSystemSynchronizedRootGroup`.)
+2. Чем перенос через `git mv` отличается для истории от «удалить и создать заново»?
+
+**Готово, когда:** структура `ViadrounikiTests/` повторяет `Viadrouniki/`, число тестов не изменилось, CI зелёный.
+
+---
+
 # Глава 1. Дизайн-система в коде
  
 Цель главы: превратить дизайн из Figma/Claude-артефакта в код, который использует каждый экран. До 1 февраля делается только минимум: цвета (1.1) и отступы с радиусами (1.2). Компоненты (1.3–1.6) ⏸ — до тех пор они живут внутри фич. Заодно ты осваиваешь основы SwiftUI на маленьких задачах, а не на сложных экранах.
