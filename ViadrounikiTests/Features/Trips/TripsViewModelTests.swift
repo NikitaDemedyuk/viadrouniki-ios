@@ -286,4 +286,32 @@ struct TripsViewModelTests {
             Issue.record("Expected .idle")
         }
     }
+
+    @Test func refreshDuringInitialLoadKeepsFreshResult() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let emptyPage = Paginated<Trip>(
+            data: [],
+            meta: PageMeta(currentPage: 1, lastPage: 1, total: 0)
+        )
+
+        let service = ControlledTripsService(tripsResult: .success(emptyPage))
+        service.holdsFirstPage = true
+        let viewModel = TripsViewModel(service: service)
+
+        let first = Task { await viewModel.loadFirstPage() }
+        await Task.yield()
+        #expect(service.requestedPages == [1])
+
+        service.resultsByPage[1] = .success(page1)
+        await viewModel.refresh()
+
+        service.releaseFirstPage()
+        await first.value
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items.count == page1.data.count)
+    }
 }

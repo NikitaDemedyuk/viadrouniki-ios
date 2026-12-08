@@ -18,6 +18,8 @@ final class ControlledTripsService: TripsService {
     func fetchTrips(page: Int, sortOrder _: TripSortOrder) async throws -> Paginated<Trip> {
         requestedPages.append(page)
 
+        let result = resultsByPage[page] ?? tripsResult
+
         if page == 1, holdsFirstPage {
             holdsFirstPage = false
             await withCheckedContinuation { continuation in
@@ -25,11 +27,7 @@ final class ControlledTripsService: TripsService {
             }
         }
 
-        if let resultByPage = resultsByPage[page] {
-            return try resultByPage.get()
-        } else {
-            return try tripsResult.get()
-        }
+        return try result.get()
     }
 
     func releaseFirstPage() {

@@ -18,6 +18,7 @@ final class TripsViewModel {
     private let service: any TripsService
     private let prefetchDistance = 3
     @ObservationIgnored private var isRefreshing = false
+    @ObservationIgnored private var latestRequestID = 0
 
     init(service: any TripsService) {
         self.service = service
@@ -26,14 +27,26 @@ final class TripsViewModel {
     func loadFirstPage() async {
         state = .loading
 
+        latestRequestID += 1
+        let requestID = latestRequestID
+
         do {
             let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
             var list = PagedList<Trip>()
             list.append(paginated)
+            guard requestID == latestRequestID else {
+                return
+            }
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
         } catch is CancellationError {
+            guard requestID == latestRequestID else {
+                return
+            }
             state = .idle
         } catch {
+            guard requestID == latestRequestID else {
+                return
+            }
             state = .failed(LoadError(error))
         }
     }
