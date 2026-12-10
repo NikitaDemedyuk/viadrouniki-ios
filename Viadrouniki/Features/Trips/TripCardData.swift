@@ -18,6 +18,20 @@ nonisolated struct TripCardData {
         imageURL = trip.mainPhoto.urlMobile
     }
 
+    init(
+        title: String,
+        subtitle: String?,
+        pointsCount: Int,
+        dateText: String,
+        imageURL: URL
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.pointsCount = pointsCount
+        self.dateText = dateText
+        self.imageURL = imageURL
+    }
+
     private static func makeFormattedDate(
         date: Date,
         locale: Locale,
