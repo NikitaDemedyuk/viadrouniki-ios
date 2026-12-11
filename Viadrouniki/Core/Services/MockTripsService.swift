@@ -5,6 +5,7 @@ nonisolated struct MockTripsService: TripsService {
         case success
         case failure(APIError)
         case loading
+        case empty
     }
 
     var behavior: Behavior = .success
@@ -30,6 +31,8 @@ nonisolated struct MockTripsService: TripsService {
         case .loading:
             try await Task.sleep(for: .seconds(3600))
             throw CancellationError()
+        case .empty:
+            break
         }
     }
 
@@ -41,6 +44,11 @@ nonisolated struct MockTripsService: TripsService {
 
     func fetchTrips(page _: Int, sortOrder _: TripSortOrder) async throws -> Paginated<Trip> {
         try await applyBehavior()
-        return try load("trips-list")
+
+        if case .empty = behavior {
+            return try load("trips-empty")
+        } else {
+            return try load("trips-list")
+        }
     }
 }
