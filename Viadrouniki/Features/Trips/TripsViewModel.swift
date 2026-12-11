@@ -10,6 +10,7 @@ enum LoadMoreTripsState {
 struct TripsContent {
     var trips: PagedList<Trip>
     var loadMoreState: LoadMoreTripsState
+    var refreshError: LoadError?
 }
 
 @Observable
@@ -107,8 +108,13 @@ final class TripsViewModel {
             var trips = PagedList<Trip>()
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
+        } catch is CancellationError {
+            return
         } catch {
-            // Implementation of this block will be released in step 3.2
+            if case var .loaded(content) = state {
+                content.refreshError = LoadError(error)
+                state = .loaded(content)
+            }
         }
     }
 }

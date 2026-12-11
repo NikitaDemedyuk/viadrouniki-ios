@@ -314,4 +314,57 @@ struct TripsViewModelTests {
         }
         #expect(content.trips.items.count == page1.data.count)
     }
+
+    @Test func refreshFailureSetsRefreshError() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        service.resultsByPage[1] = .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        ))
+        await viewModel.refresh()
+
+        guard case let .loaded(refreshedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        #expect(refreshedContent.trips.items.count == content.trips.items.count)
+        #expect(refreshedContent.refreshError != nil)
+        #expect(refreshedContent.refreshError?.message == "Boom")
+    }
+
+    @Test func refreshCancellationDoesNotSetRefreshError() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        service.resultsByPage[1] = .failure(CancellationError())
+        await viewModel.refresh()
+
+        guard case let .loaded(refreshedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        #expect(refreshedContent.trips.items.count == content.trips.items.count)
+        #expect(refreshedContent.refreshError == nil)
+    }
 }
