@@ -2,11 +2,14 @@ import SwiftUI
 
 struct TripsView: View {
     @State private var viewModel: TripsViewModel
+    private let tripsService: any TripsService
+
     private let rowInsets = EdgeInsets(
         top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md
     )
 
     init(tripsService: any TripsService) {
+        self.tripsService = tripsService
         _viewModel = State(initialValue: TripsViewModel(service: tripsService))
     }
 
@@ -33,7 +36,9 @@ struct TripsView: View {
                     if case .idle = viewModel.state {
                         await viewModel.loadFirstPage()
                     }
-                }
+                }.navigationDestination(for: TripRoute.self, destination: {
+                    route in TripDetailView(route: route, service: tripsService)
+                })
         }
     }
 
@@ -50,7 +55,9 @@ struct TripsView: View {
             }
 
             ForEach(content.trips.items) { trip in
-                TripCardView(data: TripCardData(trip: trip)).listRowInsets(rowInsets)
+                NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
+                    TripCardView(data: TripCardData(trip: trip))
+                }.listRowInsets(rowInsets)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear).onAppear {
                         Task {
