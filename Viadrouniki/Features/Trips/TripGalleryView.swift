@@ -19,17 +19,7 @@ struct TripGalleryView: View {
         .frame(height: 280)
         .clipped()
         .overlay(alignment: .bottomTrailing) {
-            HStack(spacing: Spacing.xxs) {
-                Image(systemName: "photo")
-                Text(verbatim: "\(urls.count) фото").lineLimit(1)
-            }.font(.caption.weight(.semibold))
-                .padding(.horizontal, Spacing.xs)
-                .padding(.vertical, Spacing.xxs)
-                .foregroundStyle(.primary)
-                .background(
-                    Color(.secondarySystemGroupedBackground).opacity(0.9),
-                    in: RoundedRectangle(cornerRadius: Radius.chip)
-                )
+            MediaChip(systemImage: "photo", value: "\(urls.count) фото")
                 .padding(.trailing, Spacing.md)
                 .padding(.bottom, Spacing.sm)
         }

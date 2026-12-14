@@ -34,31 +34,12 @@ struct TripCardView: View {
         })
         .overlay(alignment: .topLeading, content: {
             HStack(spacing: Spacing.xs) {
-                TripChip(systemImage: "calendar", value: data.dateText)
-                TripChip(systemImage: "mappin", value: "\(data.pointsCount)")
+                MediaChip(systemImage: "calendar", value: data.dateText)
+                MediaChip(systemImage: "mappin", value: "\(data.pointsCount)")
             }.padding(Spacing.sm)
         })
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-}
-
-private struct TripChip: View {
-    let systemImage: String
-    let value: String
-
-    var body: some View {
-        HStack(spacing: Spacing.xxs) {
-            Image(systemName: systemImage)
-            Text(verbatim: value).lineLimit(1)
-        }.font(.caption.weight(.semibold))
-            .padding(.horizontal, Spacing.xs)
-            .padding(.vertical, Spacing.xxs)
-            .foregroundStyle(.primary)
-            .background(
-                Color(.secondarySystemGroupedBackground).opacity(0.9),
-                in: RoundedRectangle(cornerRadius: Radius.chip)
-            )
     }
 }
 
