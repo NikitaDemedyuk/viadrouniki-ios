@@ -29,14 +29,14 @@ struct TripDetailDataTests {
         )
     }
 
-    private func makePhoto(name: String, sortOrder: Int) -> Photo {
+    private func makePhoto(name: String, sortOrder: Int, isMain: Bool = false) -> Photo {
         Photo(
             id: sortOrder,
             mediaId: sortOrder,
             url: URL(string: "https://example.com/\(name)_desktop.jpg")!,
             urlMobile: URL(string: "https://example.com/\(name)_mobile.jpg")!,
             alt: nil,
-            isMain: false,
+            isMain: isMain,
             sortOrder: sortOrder
         )
     }
@@ -61,5 +61,15 @@ struct TripDetailDataTests {
         let trip = try makeTrip(photos: [])
         let tripDetailData = TripDetailData(trip: trip)
         #expect(tripDetailData.galleryURLs == [trip.mainPhoto.urlMobile])
+    }
+
+    @Test func galleryURLsPutMainPhotoFirst() throws {
+        let a = makePhoto(name: "a", sortOrder: 2, isMain: true)
+        let b = makePhoto(name: "b", sortOrder: 1)
+        let c = makePhoto(name: "c", sortOrder: 0)
+
+        let trip = try makeTrip(photos: [a, b, c])
+        let tripDetailData = TripDetailData(trip: trip)
+        #expect(tripDetailData.galleryURLs == [a.urlMobile, c.urlMobile, b.urlMobile])
     }
 }

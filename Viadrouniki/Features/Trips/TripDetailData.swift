@@ -5,7 +5,10 @@ nonisolated struct TripDetailData {
 
     init(trip: Trip) {
         if let photos = trip.photos, !photos.isEmpty {
-            galleryURLs = photos.sorted { $0.sortOrder < $1.sortOrder }.map(\.urlMobile)
+            let mainPhotos = photos.filter(\.isMain)
+            let otherPhotos = photos.filter { !$0.isMain }
+                .sorted(by: { $0.sortOrder < $1.sortOrder })
+            galleryURLs = (mainPhotos + otherPhotos).map(\.urlMobile)
         } else {
             galleryURLs = [trip.mainPhoto.urlMobile]
         }
