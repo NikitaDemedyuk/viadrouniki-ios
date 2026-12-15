@@ -14,7 +14,27 @@ struct TripDetailView: View {
     var body: some View {
         Group {
             if let trip = viewModel.trip {
-                Text(trip.title)
+                let data = TripDetailData(trip: trip)
+                ScrollView {
+                    TripGalleryView(urls: data.galleryURLs)
+
+                    VStack(alignment: .leading) {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(verbatim: trip.title).font(.title).bold()
+
+                            if let statusText = data.statusText {
+                                StatusChip(value: statusText)
+                            }
+                        }
+
+                        Text(verbatim: data.dateText).font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(EdgeInsets(
+                        top: Spacing.lg, leading: Spacing.md, bottom: 0,
+                        trailing: Spacing.md
+                    ))
+                }.ignoresSafeArea(edges: .top)
             } else {
                 ProgressView()
             }
@@ -23,6 +43,22 @@ struct TripDetailView: View {
                 await viewModel.load()
             }
         }
+    }
+}
+
+private struct StatusChip: View {
+    let value: String
+
+    var body: some View {
+        Text(verbatim: value).lineLimit(1)
+            .font(.footnote.weight(.semibold))
+            .padding(.horizontal, Spacing.xs)
+            .padding(.vertical, Spacing.xxs)
+            .foregroundStyle(.secondary)
+            .background(
+                Color(.fill),
+                in: RoundedRectangle(cornerRadius: Radius.chip)
+            )
     }
 }
 

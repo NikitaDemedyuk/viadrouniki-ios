@@ -3,7 +3,7 @@ import Testing
 @testable import Viadrouniki
 
 struct TripDetailDataTests {
-    private func makeTrip(photos: [Photo]?) throws -> Trip {
+    private func makeTrip(photos: [Photo]?, status: TripStatus = .unknown) throws -> Trip {
         let data = try loadFixture("trip-detail")
         let base = try JSONDecoder.api.decode(Single<Trip>.self, from: data).data
 
@@ -19,7 +19,7 @@ struct TripDetailDataTests {
             endDate: base.endDate,
             meetingPoint: base.meetingPoint,
             meetingTime: base.meetingTime,
-            status: base.status,
+            status: status,
             currentParticipants: base.currentParticipants,
             attractionsCount: base.attractionsCount,
             user: base.user,
@@ -71,5 +71,54 @@ struct TripDetailDataTests {
         let trip = try makeTrip(photos: [a, b, c])
         let tripDetailData = TripDetailData(trip: trip)
         #expect(tripDetailData.galleryURLs == [a.urlMobile, c.urlMobile, b.urlMobile])
+    }
+
+    @Test func expectedCompletedTripStatus() throws {
+        let trip = try makeTrip(photos: nil, status: .completed)
+        let tripDetailData = TripDetailData(trip: trip)
+        #expect(tripDetailData.statusText == "Завершён")
+    }
+
+    @Test func expectedUnknownTripStatus() throws {
+        let trip = try makeTrip(photos: nil, status: .unknown)
+        let tripDetailData = TripDetailData(trip: trip)
+        #expect(tripDetailData.statusText == nil)
+    }
+
+    @Test func startDateEndDateWithMeetingTimeAreFormatted() {
+        let startDate = Date(timeIntervalSince1970: 1_792_886_400)
+        let endDate = Date(timeIntervalSince1970: 1_793_059_200)
+        let meetingTime = "09:00:00"
+        let text = TripDetailData.makeDateText(
+            startDate: startDate,
+            endDate: endDate,
+            meetingTime: meetingTime,
+            locale: Locale(identifier: "ru_RU")
+        )
+        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г. · сбор в 09:00")
+    }
+
+    @Test func startDateEndDateWithoutMeetingTimeAreFormatted() {
+        let startDate = Date(timeIntervalSince1970: 1_792_886_400)
+        let endDate = Date(timeIntervalSince1970: 1_793_059_200)
+        let text = TripDetailData.makeDateText(
+            startDate: startDate,
+            endDate: endDate,
+            meetingTime: "",
+            locale: Locale(identifier: "ru_RU")
+        )
+        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г.")
+    }
+
+    @Test func startDateEndDateWithMeetingTimeOfTwoPartsAreFormatted() {
+        let startDate = Date(timeIntervalSince1970: 1_792_886_400)
+        let endDate = Date(timeIntervalSince1970: 1_793_059_200)
+        let text = TripDetailData.makeDateText(
+            startDate: startDate,
+            endDate: endDate,
+            meetingTime: "09:00",
+            locale: Locale(identifier: "ru_RU")
+        )
+        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г. · сбор в 09:00")
     }
 }

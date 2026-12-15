@@ -12,7 +12,7 @@ nonisolated struct Trip: Decodable, Hashable, Identifiable {
     let endDate: Date?
     let meetingPoint: String
     let meetingTime: String
-    let status: String
+    let status: TripStatus
     let currentParticipants: Int
     let attractionsCount: Int
     let user: TripOrganizer
