@@ -3,7 +3,13 @@ import Testing
 @testable import Viadrouniki
 
 struct TripDetailDataTests {
-    private func makeTrip(photos: [Photo]?, status: TripStatus = .unknown) throws -> Trip {
+    private func makeTrip(
+        photos: [Photo]?,
+        status: TripStatus = .unknown,
+        routeLengthKm: Int? = 400,
+        withoutAttractions: Bool = false,
+        attractionsCount: Int? = nil
+    ) throws -> Trip {
         let data = try loadFixture("trip-detail")
         let base = try JSONDecoder.api.decode(Single<Trip>.self, from: data).data
 
@@ -14,18 +20,18 @@ struct TripDetailDataTests {
             number: base.number,
             slug: base.slug,
             tripDescription: base.tripDescription,
-            routeLengthKm: base.routeLengthKm,
+            routeLengthKm: routeLengthKm,
             startDate: base.startDate,
             endDate: base.endDate,
             meetingPoint: base.meetingPoint,
             meetingTime: base.meetingTime,
             status: status,
             currentParticipants: base.currentParticipants,
-            attractionsCount: base.attractionsCount,
+            attractionsCount: attractionsCount ?? base.attractionsCount,
             user: base.user,
             mainPhoto: base.mainPhoto,
             photos: photos,
-            attractions: base.attractions
+            attractions: withoutAttractions ? nil : base.attractions
         )
     }
 
@@ -120,5 +126,44 @@ struct TripDetailDataTests {
             locale: Locale(identifier: "ru_RU")
         )
         #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г. · сбор в 09:00")
+    }
+
+    @Test func statRouteLengthKmPointsAndNumberOfParticipants() throws {
+        let trip = try makeTrip(photos: [])
+        let data = TripDetailData(trip: trip)
+        #expect(data.stats == [
+            Stat(value: "400", title: "км"),
+            Stat(value: "7", title: "точек"),
+            Stat(value: "19", title: "участников")
+        ])
+    }
+
+    @Test func statPointsAndNumberOfParticipantsWithoutRouteLengthKm() throws {
+        let trip = try makeTrip(photos: [], routeLengthKm: nil)
+        let data = TripDetailData(trip: trip)
+        #expect(data.stats == [
+            Stat(value: "7", title: "точек"),
+            Stat(value: "19", title: "участников")
+        ])
+    }
+
+    @Test func statPointsFallBackToAttractionsCountWhenAttractionsAreNil() throws {
+        let trip = try makeTrip(photos: [], withoutAttractions: true)
+        let data = TripDetailData(trip: trip)
+        #expect(data.stats == [
+            Stat(value: "400", title: "км"),
+            Stat(value: "7", title: "точек"),
+            Stat(value: "19", title: "участников")
+        ])
+    }
+
+    @Test func statPointsKeepAttractionsLengthInsteadOfAttractionsCount() throws {
+        let trip = try makeTrip(photos: [], withoutAttractions: true, attractionsCount: 5)
+        let data = TripDetailData(trip: trip)
+        #expect(data.stats == [
+            Stat(value: "400", title: "км"),
+            Stat(value: "5", title: "точек"),
+            Stat(value: "19", title: "участников")
+        ])
     }
 }

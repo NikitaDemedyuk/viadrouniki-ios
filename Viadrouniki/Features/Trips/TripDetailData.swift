@@ -4,6 +4,7 @@ nonisolated struct TripDetailData {
     let galleryURLs: [URL]
     let statusText: String?
     let dateText: String
+    let stats: [Stat]
 
     init(trip: Trip) {
         if let photos = trip.photos, !photos.isEmpty {
@@ -25,6 +26,18 @@ nonisolated struct TripDetailData {
             endDate: trip.endDate,
             meetingTime: trip.meetingTime
         )
+        var stats: [Stat] = []
+
+        if let routeLengthKm = trip.routeLengthKm {
+            stats.append(Stat(value: "\(routeLengthKm)", title: "км"))
+        }
+
+        stats.append(Stat(
+            value: "\(trip.attractions?.count ?? trip.attractionsCount)",
+            title: "точек"
+        ))
+        stats.append(Stat(value: "\(trip.currentParticipants)", title: "участников"))
+        self.stats = stats
     }
 
     static func makeDateText(
@@ -38,8 +51,14 @@ nonisolated struct TripDetailData {
 
         if time.count == 2 {
             return "\(date) · сбор в \(time.joined(separator: ":"))"
+
         } else {
             return date
         }
     }
+}
+
+nonisolated struct Stat: Equatable {
+    let value: String
+    let title: String
 }
