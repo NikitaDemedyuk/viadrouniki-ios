@@ -8,6 +8,7 @@ nonisolated struct TripAttraction: Decodable, Hashable, Identifiable {
     let latitude: Double
     let longitude: Double
     let sortOrder: Int
+    let type: AttractionType?
 
     private enum CodingKeys: String, CodingKey {
         case id = "tripAttractionId"
@@ -17,5 +18,6 @@ nonisolated struct TripAttraction: Decodable, Hashable, Identifiable {
         case latitude
         case longitude
         case sortOrder
+        case type
     }
 }

@@ -35,5 +35,8 @@ struct TripDecodingTests {
         #expect(attraction.id == 723)
         #expect(attraction.pointId == 3643)
         #expect(attraction.name == "старт")
+
+        let type = try #require(attraction.type)
+        #expect(type.name == "АЗС")
     }
 }
