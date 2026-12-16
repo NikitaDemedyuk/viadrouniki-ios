@@ -18,23 +18,29 @@ struct TripDetailView: View {
                 ScrollView {
                     TripGalleryView(urls: data.galleryURLs)
 
-                    VStack(alignment: .leading) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(verbatim: trip.title).font(.title).bold()
+                    VStack(alignment: .leading, spacing: Spacing.lg) {
+                        VStack(alignment: .leading) {
+                            HStack {
+                                Text(verbatim: trip.title).font(.title).bold()
 
-                            if let statusText = data.statusText {
-                                StatusChip(value: statusText)
+                                if let statusText = data.statusText {
+                                    StatusChip(value: statusText)
+                                }
                             }
+
+                            Text(verbatim: data.dateText).font(.subheadline)
+                                .foregroundStyle(.secondary)
                         }
 
-                        Text(verbatim: data.dateText).font(.subheadline).foregroundStyle(.secondary)
+                        TripStatsView(stats: data.stats)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(EdgeInsets(
                         top: Spacing.lg, leading: Spacing.md, bottom: 0,
                         trailing: Spacing.md
                     ))
-                }.ignoresSafeArea(edges: .top)
+
+                }.ignoresSafeArea(edges: .top).background(Color(.systemGroupedBackground))
             } else {
                 ProgressView()
             }
@@ -69,9 +75,16 @@ private struct StatusChip: View {
     )
 }
 
-#Preview("With preview") {
+#Preview("With preview (Light)") {
     TripDetailView(
         route: TripRoute(slug: Trip.preview.slug, preview: .preview),
         service: MockTripsService()
     )
+}
+
+#Preview("With preview (Dark)") {
+    TripDetailView(
+        route: TripRoute(slug: Trip.preview.slug, preview: .preview),
+        service: MockTripsService()
+    ).preferredColorScheme(.dark)
 }
