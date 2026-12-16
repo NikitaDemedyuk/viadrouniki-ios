@@ -8,6 +8,7 @@ struct TripDetailDataTests {
         status: TripStatus = .unknown,
         routeLengthKm: Int? = 400,
         withoutAttractions: Bool = false,
+        attractions: [TripAttraction]? = nil,
         attractionsCount: Int? = nil
     ) throws -> Trip {
         let data = try loadFixture("trip-detail")
@@ -31,7 +32,7 @@ struct TripDetailDataTests {
             user: base.user,
             mainPhoto: base.mainPhoto,
             photos: photos,
-            attractions: withoutAttractions ? nil : base.attractions
+            attractions: withoutAttractions ? nil : (attractions ?? base.attractions)
         )
     }
 
@@ -44,6 +45,23 @@ struct TripDetailDataTests {
             alt: nil,
             isMain: isMain,
             sortOrder: sortOrder
+        )
+    }
+
+    private func makeAttraction(
+        name: String,
+        sortOrder: Int,
+        typeName: String? = nil
+    ) -> TripAttraction {
+        TripAttraction(
+            id: sortOrder,
+            pointId: sortOrder,
+            name: name,
+            slug: name,
+            latitude: 0,
+            longitude: 0,
+            sortOrder: sortOrder,
+            type: typeName.map { AttractionType(name: $0) }
         )
     }
 
@@ -164,6 +182,37 @@ struct TripDetailDataTests {
             Stat(value: "400", title: "км"),
             Stat(value: "5", title: "точек"),
             Stat(value: "19", title: "участников")
+        ])
+    }
+
+    @Test func attractionsAreNumberedFromOneWithTitleAndType() throws {
+        let trip = try makeTrip(photos: [])
+        let data = TripDetailData(trip: trip)
+        #expect(data.attractions == [
+            Attraction(number: "1", title: "старт", subtitle: "АЗС"),
+            Attraction(number: "2", title: "Усадьба Селянок", subtitle: "Усадьба"),
+            Attraction(number: "3", title: "Ветряная мельница", subtitle: "Памятник"),
+            Attraction(number: "4", title: "Костел Святой троицы", subtitle: "Костел"),
+            Attraction(number: "5", title: "гора Маяковая", subtitle: "Природный памятник"),
+            Attraction(number: "6", title: "Усадьба Ромеров", subtitle: "Замок"),
+            Attraction(number: "7", title: "Аэродром Хожева", subtitle: "Музей")
+        ])
+    }
+
+    @Test func attractionsAreSortedBySortOrder() throws {
+        let trip = try makeTrip(
+            photos: [],
+            attractions: [
+                makeAttraction(name: "c", sortOrder: 2, typeName: "Костел"),
+                makeAttraction(name: "a", sortOrder: 0),
+                makeAttraction(name: "b", sortOrder: 1)
+            ]
+        )
+        let data = TripDetailData(trip: trip)
+        #expect(data.attractions == [
+            Attraction(number: "1", title: "a", subtitle: nil),
+            Attraction(number: "2", title: "b", subtitle: nil),
+            Attraction(number: "3", title: "c", subtitle: "Костел")
         ])
     }
 }

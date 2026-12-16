@@ -5,6 +5,7 @@ nonisolated struct TripDetailData {
     let statusText: String?
     let dateText: String
     let stats: [Stat]
+    let attractions: [Attraction]
 
     init(trip: Trip) {
         if let photos = trip.photos, !photos.isEmpty {
@@ -38,6 +39,15 @@ nonisolated struct TripDetailData {
         ))
         stats.append(Stat(value: "\(trip.currentParticipants)", title: "участников"))
         self.stats = stats
+
+        attractions = (trip.attractions ?? [])
+            .sorted { $0.sortOrder < $1.sortOrder }
+            .enumerated()
+            .map { Attraction(
+                number: "\($0.offset + 1)",
+                title: $0.element.name,
+                subtitle: $0.element.type?.name
+            ) }
     }
 
     static func makeDateText(
@@ -61,4 +71,10 @@ nonisolated struct TripDetailData {
 nonisolated struct Stat: Equatable {
     let value: String
     let title: String
+}
+
+nonisolated struct Attraction: Equatable {
+    let number: String
+    let title: String
+    let subtitle: String?
 }
