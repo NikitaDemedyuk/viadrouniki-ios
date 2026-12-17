@@ -9,7 +9,8 @@ struct TripDetailDataTests {
         routeLengthKm: Int? = 400,
         withoutAttractions: Bool = false,
         attractions: [TripAttraction]? = nil,
-        attractionsCount: Int? = nil
+        attractionsCount: Int? = nil,
+        user: TripOrganizer? = nil
     ) throws -> Trip {
         let data = try loadFixture("trip-detail")
         let base = try JSONDecoder.api.decode(Single<Trip>.self, from: data).data
@@ -29,7 +30,7 @@ struct TripDetailDataTests {
             status: status,
             currentParticipants: base.currentParticipants,
             attractionsCount: attractionsCount ?? base.attractionsCount,
-            user: base.user,
+            user: user ?? base.user,
             mainPhoto: base.mainPhoto,
             photos: photos,
             attractions: withoutAttractions ? nil : (attractions ?? base.attractions)
@@ -214,5 +215,41 @@ struct TripDetailDataTests {
             Attraction(number: "2", title: "b", subtitle: nil),
             Attraction(number: "3", title: "c", subtitle: "Костел")
         ])
+    }
+
+    @Test func organizerInitialsAreFirstLettersOfFirstAndLastName() throws {
+        let trip = try makeTrip(photos: [])
+        let data = TripDetailData(trip: trip)
+        #expect(data.organizerInitials == "ДФ")
+    }
+
+    @Test func organizerNameIsAsExpected() throws {
+        let trip = try makeTrip(photos: [])
+        let data = TripDetailData(trip: trip)
+        #expect(data.organizerName == "Дима Фил")
+    }
+
+    @Test func organizerInitialsAreFirstLetterOfFirstNameOnly() throws {
+        let trip = try makeTrip(
+            photos: [],
+            user: TripOrganizer(
+                id: 1,
+                name: "Дима",
+                firstName: "Дима",
+                lastName: "",
+                instagram: nil
+            )
+        )
+        let data = TripDetailData(trip: trip)
+        #expect(data.organizerInitials == "Д")
+    }
+
+    @Test func organizerInitialsAreFirstLetterOfLastNameOnly() throws {
+        let trip = try makeTrip(
+            photos: [],
+            user: TripOrganizer(id: 1, name: "Фил", firstName: "", lastName: "Фил", instagram: nil)
+        )
+        let data = TripDetailData(trip: trip)
+        #expect(data.organizerInitials == "Ф")
     }
 }
