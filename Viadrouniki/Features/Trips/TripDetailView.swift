@@ -13,7 +13,13 @@ struct TripDetailView: View {
 
     var body: some View {
         Group {
-            if let trip = viewModel.trip {
+            if let error = viewModel.loadError {
+                LoadErrorView(title: "Couldn't load trip", message: error.message, onRetry: {
+                    Task {
+                        await viewModel.load()
+                    }
+                })
+            } else if let trip = viewModel.trip {
                 let data = TripDetailData(trip: trip)
                 ScrollView {
                     TripGalleryView(urls: data.galleryURLs)
@@ -92,5 +98,24 @@ private struct StatusChip: View {
     TripDetailView(
         route: TripRoute(slug: Trip.preview.slug, preview: .preview),
         service: MockTripsService()
+    ).preferredColorScheme(.dark)
+}
+
+#Preview("Error (Light)") {
+    TripDetailView(
+        route: TripRoute(slug: Trip.preview.slug, preview: .preview),
+        service: MockTripsService(
+            behavior: .failure(.transport(URLError(.notConnectedToInternet))),
+            delay: .seconds(3)
+        )
+    )
+}
+
+#Preview("Error (Dark)") {
+    TripDetailView(
+        route: TripRoute(slug: Trip.preview.slug, preview: .preview),
+        service: MockTripsService(
+            behavior: .failure(.transport(URLError(.notConnectedToInternet)))
+        )
     ).preferredColorScheme(.dark)
 }
