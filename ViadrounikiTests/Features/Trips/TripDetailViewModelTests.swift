@@ -4,6 +4,12 @@ import Testing
 
 @MainActor
 struct TripDetailViewModelTests {
+    let error = APIError.server(
+        status: 500,
+        code: nil,
+        message: "Boom"
+    )
+
     private func makeTripPage(fixture name: String) throws -> Single<Trip> {
         let data = try loadFixture(name)
         return try JSONDecoder.api.decode(Single<Trip>.self, from: data)
@@ -55,11 +61,7 @@ struct TripDetailViewModelTests {
         let listTrip = try #require(trips.data.first)
         let service = ControlledTripsService(
             tripsResult: .success(trips),
-            tripResult: .failure(APIError.server(
-                status: 500,
-                code: nil,
-                message: "Boom"
-            ))
+            tripResult: .failure(error)
         )
 
         let viewModel = TripDetailViewModel(
@@ -74,6 +76,7 @@ struct TripDetailViewModelTests {
         }
         #expect(viewModel.trip == listTrip)
         #expect(viewModel.trip?.photos == nil)
+        #expect(viewModel.loadError == nil)
 
         await viewModel.load()
 
@@ -83,6 +86,50 @@ struct TripDetailViewModelTests {
         }
         #expect(viewModel.trip == listTrip)
         #expect(service.requestedSlugs == [listTrip.slug])
+        #expect(viewModel.loadError == LoadError(error))
+    }
+
+    @Test func retryAfterFailureLoadsFullTrip() async throws {
+        let trips = try makeTripsPage(fixture: "trips-list")
+        let fullTrip = try makeTripPage(fixture: "trip-detail")
+        let listTrip = try #require(trips.data.first)
+        let service = ControlledTripsService(
+            tripsResult: .success(trips),
+            tripResult: .failure(error)
+        )
+
+        let viewModel = TripDetailViewModel(
+            slug: listTrip.slug,
+            preview: listTrip,
+            service: service
+        )
+
+        guard case .idle = viewModel.state else {
+            Issue.record("Expected .idle")
+            return
+        }
+        #expect(viewModel.trip == listTrip)
+        #expect(viewModel.loadError == nil)
+
+        await viewModel.load()
+
+        guard case .failed = viewModel.state else {
+            Issue.record("Expected .failed")
+            return
+        }
+
+        service.tripResult = .success(fullTrip.data)
+        await viewModel.load()
+
+        guard case .loaded = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(viewModel.trip == fullTrip.data)
+        #expect(viewModel.loadError == nil)
+        #expect(service.requestedSlugs == [listTrip.slug, listTrip.slug])
+        #expect(viewModel.trip?.photos != nil)
+        #expect(viewModel.trip?.attractions != nil)
     }
 
     @Test func loadCancellationReturnsToIdle() async throws {

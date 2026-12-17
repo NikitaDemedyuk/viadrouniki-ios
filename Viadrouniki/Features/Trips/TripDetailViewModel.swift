@@ -21,6 +21,19 @@ final class TripDetailViewModel {
         }
     }
 
+    var loadError: LoadError? {
+        switch state {
+        case .idle:
+            nil
+        case .loaded:
+            nil
+        case .loading:
+            nil
+        case let .failed(error):
+            error
+        }
+    }
+
     init(slug: String, preview: Trip?, service: any TripsService) {
         self.slug = slug
         self.preview = preview
