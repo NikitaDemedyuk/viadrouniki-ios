@@ -19,7 +19,7 @@ struct TripStatsView: View {
                     }.frame(maxWidth: .infinity)
                 }
             }
-        }.padding(.vertical, 14)
+        }.padding(.vertical, 14).fixedSize(horizontal: false, vertical: true)
             .background(
                 Color(.secondarySystemGroupedBackground),
                 in: RoundedRectangle(cornerRadius: Radius.card)
