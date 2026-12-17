@@ -33,6 +33,10 @@ struct TripDetailView: View {
                         }
 
                         TripStatsView(stats: data.stats)
+
+                        if !data.attractions.isEmpty {
+                            TripPointsView(attractions: data.attractions)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(EdgeInsets(
