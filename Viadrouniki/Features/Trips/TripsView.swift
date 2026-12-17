@@ -28,7 +28,9 @@ struct TripsView: View {
                         list(for: content)
                     }
                 case let .failed(error):
-                    errorView(error)
+                    LoadErrorView(title: "Couldn't load trips", message: error.message) {
+                        Task { await viewModel.loadFirstPage() }
+                    }
                 }
             }.background(Color(.systemGroupedBackground))
                 .navigationTitle("Trips")
@@ -91,21 +93,6 @@ struct TripsView: View {
             .refreshable {
                 await viewModel.refresh()
             }
-    }
-
-    private func errorView(_ error: LoadError) -> some View {
-        ContentUnavailableView {
-            Label("Couldn't load trips", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(verbatim: error.message)
-        } actions: {
-            Button("Retry") {
-                Task {
-                    await viewModel.loadFirstPage()
-                }
-            }
-            .buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule)
-        }
     }
 
     private var emptyView: some View {
