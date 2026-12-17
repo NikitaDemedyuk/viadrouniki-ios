@@ -34,6 +34,8 @@ struct TripDetailView: View {
 
                         TripStatsView(stats: data.stats)
 
+                        OrganizerView(name: data.organizerName, initials: data.organizerInitials)
+
                         if !data.attractions.isEmpty {
                             TripPointsView(attractions: data.attractions)
                         }
