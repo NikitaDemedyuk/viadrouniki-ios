@@ -57,8 +57,12 @@ struct TripsView: View {
             }
 
             ForEach(content.trips.items) { trip in
-                NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
+                ZStack {
                     TripCardView(data: TripCardData(trip: trip))
+
+                    NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
+                        EmptyView()
+                    }.opacity(0)
                 }.listRowInsets(rowInsets)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear).onAppear {
