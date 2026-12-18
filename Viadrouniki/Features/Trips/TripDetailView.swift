@@ -42,7 +42,14 @@ struct TripDetailView: View {
 
                         OrganizerView(name: data.organizerName, initials: data.organizerInitials)
 
-                        if !data.attractions.isEmpty {
+                        if viewModel
+                            .isPointsLoading
+                        {
+                            TripPointsView(attractions: data.placeholderAttractions)
+                                .redacted(reason: .placeholder)
+                        } else if !data.attractions
+                            .isEmpty
+                        {
                             TripPointsView(attractions: data.attractions)
                         }
                     }
@@ -98,6 +105,20 @@ private struct StatusChip: View {
     TripDetailView(
         route: TripRoute(slug: Trip.preview.slug, preview: .preview),
         service: MockTripsService()
+    ).preferredColorScheme(.dark)
+}
+
+#Preview("Loading (Light)") {
+    TripDetailView(
+        route: TripRoute(slug: Trip.preview.slug, preview: .preview),
+        service: MockTripsService(behavior: .loading)
+    )
+}
+
+#Preview("Loading (Dark)") {
+    TripDetailView(
+        route: TripRoute(slug: Trip.preview.slug, preview: .preview),
+        service: MockTripsService(behavior: .loading)
     ).preferredColorScheme(.dark)
 }
 
