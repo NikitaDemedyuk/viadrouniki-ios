@@ -55,7 +55,7 @@ struct TripDetailView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(EdgeInsets(
-                        top: Spacing.lg, leading: Spacing.md, bottom: 0,
+                        top: Spacing.lg, leading: Spacing.md, bottom: Spacing.lg,
                         trailing: Spacing.md
                     ))
 
