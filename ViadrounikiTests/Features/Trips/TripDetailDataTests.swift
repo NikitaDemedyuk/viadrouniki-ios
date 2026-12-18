@@ -252,4 +252,23 @@ struct TripDetailDataTests {
         let data = TripDetailData(trip: trip)
         #expect(data.organizerInitials == "Ф")
     }
+
+    @Test func placeholderAttractionsIsEqualAttractionsCount() throws {
+        let trip = try makeTrip(
+            photos: [],
+            withoutAttractions: true,
+            attractionsCount: 3
+        )
+        let data = TripDetailData(trip: trip)
+        #expect(data.placeholderAttractions.count == 3)
+    }
+
+    @Test func placeholderAttractionsAreEmptyWhenAttractionsLoaded() throws {
+        let trip = try makeTrip(
+            photos: [],
+            attractionsCount: 3
+        )
+        let data = TripDetailData(trip: trip)
+        #expect(data.placeholderAttractions.isEmpty)
+    }
 }

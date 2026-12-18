@@ -8,6 +8,7 @@ nonisolated struct TripDetailData {
     let attractions: [Attraction]
     let organizerName: String
     let organizerInitials: String
+    let placeholderAttractions: [Attraction]
 
     init(trip: Trip) {
         if let photos = trip.photos, !photos.isEmpty {
@@ -54,6 +55,18 @@ nonisolated struct TripDetailData {
         organizerName = trip.user.name
         organizerInitials = String([trip.user.firstName, trip.user.lastName].compactMap(\.first))
             .uppercased()
+
+        if trip.attractions == nil {
+            placeholderAttractions = (0 ..< trip.attractionsCount).map { index in
+                Attraction(
+                    number: "\(index)",
+                    title: "\(index) title",
+                    subtitle: "\(index) subtitle"
+                )
+            }
+        } else {
+            placeholderAttractions = []
+        }
     }
 
     static func makeDateText(
