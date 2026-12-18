@@ -2,11 +2,14 @@ import SwiftUI
 
 struct TripsView: View {
     @State private var viewModel: TripsViewModel
+    private let tripsService: any TripsService
+
     private let rowInsets = EdgeInsets(
         top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md
     )
 
     init(tripsService: any TripsService) {
+        self.tripsService = tripsService
         _viewModel = State(initialValue: TripsViewModel(service: tripsService))
     }
 
@@ -25,7 +28,9 @@ struct TripsView: View {
                         list(for: content)
                     }
                 case let .failed(error):
-                    errorView(error)
+                    LoadErrorView(title: "Couldn't load trips", message: error.message) {
+                        Task { await viewModel.loadFirstPage() }
+                    }
                 }
             }.background(Color(.systemGroupedBackground))
                 .navigationTitle("Trips")
@@ -33,7 +38,9 @@ struct TripsView: View {
                     if case .idle = viewModel.state {
                         await viewModel.loadFirstPage()
                     }
-                }
+                }.navigationDestination(for: TripRoute.self, destination: {
+                    route in TripDetailView(route: route, service: tripsService)
+                })
         }
     }
 
@@ -50,7 +57,13 @@ struct TripsView: View {
             }
 
             ForEach(content.trips.items) { trip in
-                TripCardView(data: TripCardData(trip: trip)).listRowInsets(rowInsets)
+                ZStack {
+                    TripCardView(data: TripCardData(trip: trip))
+
+                    NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
+                        EmptyView()
+                    }.opacity(0)
+                }.listRowInsets(rowInsets)
                     .listRowSeparator(.hidden)
                     .listRowBackground(Color.clear).onAppear {
                         Task {
@@ -84,21 +97,6 @@ struct TripsView: View {
             .refreshable {
                 await viewModel.refresh()
             }
-    }
-
-    private func errorView(_ error: LoadError) -> some View {
-        ContentUnavailableView {
-            Label("Couldn't load trips", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(verbatim: error.message)
-        } actions: {
-            Button("Retry") {
-                Task {
-                    await viewModel.loadFirstPage()
-                }
-            }
-            .buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule)
-        }
     }
 
     private var emptyView: some View {
