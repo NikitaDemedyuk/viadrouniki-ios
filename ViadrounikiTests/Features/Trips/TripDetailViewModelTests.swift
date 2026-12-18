@@ -154,4 +154,41 @@ struct TripDetailViewModelTests {
         #expect(viewModel.trip == listTrip)
         #expect(service.requestedSlugs == [listTrip.slug])
     }
+
+    @Test func pointsLoadingIsTrueBeforeLoadAndFalseAfterSuccess() async throws {
+        let trips = try makeTripsPage(fixture: "trips-list")
+        let fullTrip = try makeTripPage(fixture: "trip-detail")
+        let listTrip = try #require(trips.data.first)
+        let service = ControlledTripsService(
+            tripsResult: .success(trips),
+            tripResult: .success(fullTrip.data)
+        )
+        let viewModel = TripDetailViewModel(
+            slug: listTrip.slug,
+            preview: listTrip,
+            service: service
+        )
+        #expect(viewModel.isPointsLoading)
+
+        await viewModel.load()
+        #expect(!viewModel.isPointsLoading)
+    }
+
+    @Test func pointsLoadingIsTrueBeforeLoadAndFalseAfterFailure() async throws {
+        let trips = try makeTripsPage(fixture: "trips-list")
+        let listTrip = try #require(trips.data.first)
+        let service = ControlledTripsService(
+            tripsResult: .success(trips),
+            tripResult: .failure(error)
+        )
+        let viewModel = TripDetailViewModel(
+            slug: listTrip.slug,
+            preview: listTrip,
+            service: service
+        )
+        #expect(viewModel.isPointsLoading)
+
+        await viewModel.load()
+        #expect(!viewModel.isPointsLoading)
+    }
 }

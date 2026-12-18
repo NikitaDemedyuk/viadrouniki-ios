@@ -34,6 +34,19 @@ final class TripDetailViewModel {
         }
     }
 
+    var isPointsLoading: Bool {
+        switch state {
+        case .idle:
+            true
+        case .loaded:
+            false
+        case .loading:
+            true
+        case .failed:
+            false
+        }
+    }
+
     init(slug: String, preview: Trip?, service: any TripsService) {
         self.slug = slug
         self.preview = preview
