@@ -15,25 +15,28 @@ struct TripsView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                switch viewModel.state {
-                case .idle:
-                    Text("idle")
-                case .loading:
-                    ProgressView()
-                case let .loaded(content):
-                    if content.trips.items.isEmpty {
-                        emptyView
-                    } else {
-                        list(for: content)
-                    }
-                case let .failed(error):
-                    LoadErrorView(title: "Couldn't load trips", message: error.message) {
-                        Task { await viewModel.loadFirstPage() }
+            ZStack {
+                Color(.systemGroupedBackground).ignoresSafeArea()
+
+                Group {
+                    switch viewModel.state {
+                    case .idle:
+                        Text("idle")
+                    case .loading:
+                        ProgressView()
+                    case let .loaded(content):
+                        if content.trips.items.isEmpty {
+                            emptyView
+                        } else {
+                            list(for: content)
+                        }
+                    case let .failed(error):
+                        LoadErrorView(title: "Couldn't load trips", message: error.message) {
+                            Task { await viewModel.loadFirstPage() }
+                        }
                     }
                 }
-            }.background(Color(.systemGroupedBackground))
-                .navigationTitle("Trips")
+            }.navigationTitle("Trips")
                 .task {
                     if case .idle = viewModel.state {
                         await viewModel.loadFirstPage()
