@@ -66,12 +66,12 @@ private extension TripCardData {
 
 #Preview("Wide image") {
     let tripCardData = TripCardData(
-        title: "Ведра №65",
+        title: "Вёдра №65",
         subtitle: "Вольны мельнік, Костел Святого Георгия, Костел Святого Станислава",
         pointsCount: 7,
         dateText: "12 июн. 2026 г.",
         imageURL: URL(
-            string: "https:/api.viadrouniki.by/storage/trips//82/AvFeqQZl1lTlD5155DWD0AydmU6TfkdxSV4A7FlL_mobile.jpg"
+            string: "https://api.viadrouniki.by/storage/trips/82/AvFeqQZl1lTlD5155DWD0AydmU6TfkdxSV4A7FlL_mobile.jpg"
         )!
     )
     TripCardView(data: tripCardData)
