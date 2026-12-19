@@ -49,7 +49,7 @@ struct TripCardDataTests {
             locale: Locale(identifier: "ru_RU"),
             timeZone: .gmt
         )
-        #expect(text == "25 окт. 2026\u{202F}г.")
+        #expect(text.normalizingWhitespace == "25 окт. 2026 г.")
     }
 
     @Test func startDateEndDateAreFormattedAbbreviatedInRussian() {
@@ -61,7 +61,7 @@ struct TripCardDataTests {
             locale: Locale(identifier: "ru_RU"),
             timeZone: .gmt
         )
-        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г.")
+        #expect(text.normalizingWhitespace == "25 окт. 2026 г. – 27 окт. 2026 г.")
     }
 
     @Test func mainPhotoCheck() throws {

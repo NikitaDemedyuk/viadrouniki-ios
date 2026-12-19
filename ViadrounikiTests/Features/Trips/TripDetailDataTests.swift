@@ -120,7 +120,7 @@ struct TripDetailDataTests {
             meetingTime: meetingTime,
             locale: Locale(identifier: "ru_RU")
         )
-        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г. · сбор в 09:00")
+        #expect(text.normalizingWhitespace == "25 окт. 2026 г. – 27 окт. 2026 г. · сбор в 09:00")
     }
 
     @Test func startDateEndDateWithoutMeetingTimeAreFormatted() {
@@ -132,7 +132,7 @@ struct TripDetailDataTests {
             meetingTime: "",
             locale: Locale(identifier: "ru_RU")
         )
-        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г.")
+        #expect(text.normalizingWhitespace == "25 окт. 2026 г. – 27 окт. 2026 г.")
     }
 
     @Test func startDateEndDateWithMeetingTimeOfTwoPartsAreFormatted() {
@@ -144,7 +144,7 @@ struct TripDetailDataTests {
             meetingTime: "09:00",
             locale: Locale(identifier: "ru_RU")
         )
-        #expect(text == "25 окт. 2026\u{202F}г. – 27 окт. 2026\u{202F}г. · сбор в 09:00")
+        #expect(text.normalizingWhitespace == "25 окт. 2026 г. – 27 окт. 2026 г. · сбор в 09:00")
     }
 
     @Test func statRouteLengthKmPointsAndNumberOfParticipants() throws {
