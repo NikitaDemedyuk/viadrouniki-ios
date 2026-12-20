@@ -88,4 +88,14 @@ nonisolated struct TripCardData {
 
         return "\(formattedStart) – \(formattedEnd)"
     }
+
+    static let placeholder = TripCardData(
+        title: "Вёдра №73",
+        subtitle: "Подзаголовок",
+        pointsCount: 7,
+        dateText: "12 июн. 2026 г.",
+        imageURL: URL(
+            string: "https://api.viadrouniki.by/storage/trips/91/klUsQ5ihSjqGREfjUV4odPWFsSmzds3GdxBIK4L6_mobile.jpg"
+        )!
+    )
 }
