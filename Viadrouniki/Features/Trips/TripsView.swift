@@ -23,7 +23,7 @@ struct TripsView: View {
                     case .idle:
                         Text("idle")
                     case .loading:
-                        ProgressView()
+                        loadingList()
                     case let .loaded(content):
                         if content.trips.items.isEmpty {
                             emptyView
@@ -102,6 +102,20 @@ struct TripsView: View {
             }
     }
 
+    private func loadingList() -> some View {
+        List {
+            ForEach(0 ..< 3, id: \.self) { _ in
+                TripCardView(data: .placeholder)
+            }.listRowInsets(rowInsets)
+                .listRowSeparator(.hidden)
+                .listRowBackground(Color.clear)
+        }.scrollContentBackground(.hidden)
+            .listStyle(.plain)
+            .listRowSpacing(Spacing.sm)
+            .redacted(reason: .placeholder)
+            .accessibilityLabel("Loading trips")
+    }
+
     private var emptyView: some View {
         ContentUnavailableView {
             Label("No trips yet", systemImage: "map")
@@ -154,8 +168,12 @@ private struct TripsErrorBanner: View {
     TripsView(tripsService: MockTripsService(behavior: .empty))
 }
 
-#Preview("Loading") {
+#Preview("Loading (Light)") {
     TripsView(tripsService: MockTripsService(behavior: .loading))
+}
+
+#Preview("Loading (Dark)") {
+    TripsView(tripsService: MockTripsService(behavior: .loading)).preferredColorScheme(.dark)
 }
 
 #Preview("Banner") {

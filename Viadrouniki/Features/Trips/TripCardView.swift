@@ -4,6 +4,7 @@ struct TripCardView: View {
     let data: TripCardData
 
     @Environment(\.redactionReasons) private var redactionReasons
+
     var body: some View {
         Color.clear.frame(height: 224).overlay {
             if redactionReasons.contains(.placeholder) {
