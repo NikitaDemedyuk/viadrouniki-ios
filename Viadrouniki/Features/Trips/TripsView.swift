@@ -20,9 +20,7 @@ struct TripsView: View {
 
                 Group {
                     switch viewModel.state {
-                    case .idle:
-                        Text("idle")
-                    case .loading:
+                    case .idle, .loading:
                         loadingList()
                     case let .loaded(content):
                         if content.trips.items.isEmpty {
