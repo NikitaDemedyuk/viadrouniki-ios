@@ -5,14 +5,21 @@ struct TripCardView: View {
 
     var body: some View {
         Color.clear.frame(height: 224).overlay {
-            AsyncImage(url: data.imageURL) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                ZStack {
-                    Color.gray.opacity(0.5)
-                    ProgressView()
+            AsyncImage(url: data.imageURL) { phase in
+                switch phase {
+                case .empty:
+                    ZStack {
+                        Color.gray.opacity(0.5)
+                        ProgressView()
+                    }
+                case let .success(image):
+                    image
+                        .resizable()
+                        .scaledToFill()
+                case .failure:
+                    PhotoPlaceholderView()
+                @unknown default:
+                    PhotoPlaceholderView()
                 }
             }
         }
@@ -90,13 +97,15 @@ private extension TripCardData {
     TripCardView(data: tripCardData).dynamicTypeSize(.accessibility5)
 }
 
-#Preview("Invalid URL") {
+#Preview("Broken image") {
     let tripCardData = TripCardData(
         title: "Вольны мельнік, Костел Святого Георгия, Костел Святого Станислава",
         subtitle: "Подзаголовок",
         pointsCount: 7,
         dateText: "12 июн. 2026 г.",
-        imageURL: URL(string: "https://invalid.example/none.jpg")!
+        imageURL: URL(
+            string: "https://api.viadrouniki.by/storage/trips/991/klUsQ5ihSjqGREfjUV4odPWFsSmzds3GdxBIK4L6_mobile.jpg"
+        )!
     )
     TripCardView(data: tripCardData)
 }
