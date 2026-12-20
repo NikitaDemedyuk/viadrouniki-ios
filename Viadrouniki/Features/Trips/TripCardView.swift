@@ -3,23 +3,29 @@ import SwiftUI
 struct TripCardView: View {
     let data: TripCardData
 
+    @Environment(\.redactionReasons) private var redactionReasons
+
     var body: some View {
         Color.clear.frame(height: 224).overlay {
-            AsyncImage(url: data.imageURL) { phase in
-                switch phase {
-                case .empty:
-                    ZStack {
-                        Color.gray.opacity(0.5)
-                        ProgressView()
+            if redactionReasons.contains(.placeholder) {
+                Color.gray.opacity(0.3)
+            } else {
+                AsyncImage(url: data.imageURL) { phase in
+                    switch phase {
+                    case .empty:
+                        ZStack {
+                            Color.gray.opacity(0.5)
+                            ProgressView()
+                        }
+                    case let .success(image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        PhotoPlaceholderView()
+                    @unknown default:
+                        PhotoPlaceholderView()
                     }
-                case let .success(image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                case .failure:
-                    PhotoPlaceholderView()
-                @unknown default:
-                    PhotoPlaceholderView()
                 }
             }
         }
@@ -108,4 +114,8 @@ private extension TripCardData {
         )!
     )
     TripCardView(data: tripCardData)
+}
+
+#Preview("Loading") {
+    TripCardView(data: .placeholder).redacted(reason: .placeholder)
 }
