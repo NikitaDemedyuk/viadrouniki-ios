@@ -6,12 +6,19 @@ struct TripGalleryView: View {
     var body: some View {
         TabView(content: {
             ForEach(urls, id: \.self) { url in
-                AsyncImage(url: url) { image in
-                    image
-                        .resizable()
-                        .scaledToFill()
-                } placeholder: {
-                    ProgressView()
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty:
+                        ProgressView()
+                    case let .success(image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        PhotoPlaceholderView()
+                    @unknown default:
+                        PhotoPlaceholderView()
+                    }
                 }
             }
         })
@@ -31,13 +38,12 @@ struct TripGalleryView: View {
         URL(
             string: "https://api.viadrouniki.by/storage/trips/91/klUsQ5ihSjqGREfjUV4odPWFsSmzds3GdxBIK4L6_mobile.jpg"
         )!,
+        URL(string: "https://example.com/1.jpg")!,
         URL(
             string: "https://api.viadrouniki.by/storage/trips/85/fEPGuBPAjv6yrTXrzF9vb6GsXL9PJPmelzexq7nD_mobile.jpg"
         )!,
-
-        URL(string: "https://example.com/1.jpg")!,
         URL(
-            string: "https://api.viadrouniki.by/storage/trips/191/klUsQ5ihSjqGREfjUV4odPWFsSmzds3GdxBIK4L6_mobile.jpg"
+            string: "https://api.viadrouniki.by/storage/trips/991/klUsQ5ihSjqGREfjUV4odPWFsSmzds3GdxBIK4L6_mobile.jpg"
         )!
     ])
 }
