@@ -8,9 +8,12 @@ struct TripsView: View {
         top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md
     )
 
-    init(tripsService: any TripsService) {
+    init(tripsService: any TripsService, tripsStorage: (any TripsStorage)? = nil) {
         self.tripsService = tripsService
-        _viewModel = State(initialValue: TripsViewModel(service: tripsService))
+        _viewModel = State(initialValue: TripsViewModel(
+            service: tripsService,
+            storage: tripsStorage
+        ))
     }
 
     var body: some View {

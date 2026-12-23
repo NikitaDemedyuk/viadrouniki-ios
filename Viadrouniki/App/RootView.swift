@@ -6,7 +6,10 @@ struct RootView: View {
     var body: some View {
         TabView {
             Tab("Trips", systemImage: "map") {
-                TripsView(tripsService: dependencies.tripsService)
+                TripsView(
+                    tripsService: dependencies.tripsService,
+                    tripsStorage: dependencies.tripsStorage
+                )
             }
             Tab("Points", systemImage: "mappin.and.ellipse") {
                 PointsView()
@@ -22,5 +25,5 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView(dependencies: AppDependencies(tripsService: MockTripsService()))
+    RootView(dependencies: AppDependencies(tripsService: MockTripsService(), tripsStorage: nil))
 }
