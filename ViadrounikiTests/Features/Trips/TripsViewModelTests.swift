@@ -471,4 +471,40 @@ struct TripsViewModelTests {
         #expect(content.trips.items == page1.data)
         #expect(content.refreshError != nil)
     }
+
+    @Test func loadFirstPageShowsFreshTripsWhenStorageFails() async throws {
+        let trips = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(trips))
+        let storage = InMemoryTripsStorage()
+        storage.error = APIError.server(status: 500, code: nil, message: "Disk")
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items.count == trips.data.count)
+        #expect(storage.trips.isEmpty)
+    }
+
+    @Test func loadFirstPageShowsErrorWhenStorageAndNetworkFail() async {
+        let service = ControlledTripsService(tripsResult: .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        )))
+        let storage = InMemoryTripsStorage()
+        storage.error = APIError.server(status: 500, code: nil, message: "Disk")
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        guard case let .failed(error) = viewModel.state else {
+            Issue.record("Expected .failed")
+            return
+        }
+        #expect(error.message == "Boom")
+        #expect(error.statusCode == 500)
+        #expect(storage.trips.isEmpty)
+    }
 }
