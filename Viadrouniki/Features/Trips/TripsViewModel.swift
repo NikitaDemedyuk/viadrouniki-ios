@@ -64,7 +64,12 @@ final class TripsViewModel {
             guard requestID == latestRequestID else {
                 return
             }
-            state = .failed(LoadError(error))
+            if case var .loaded(content) = state {
+                content.refreshError = LoadError(error)
+                state = .loaded(content)
+            } else {
+                state = .failed(LoadError(error))
+            }
         }
     }
 

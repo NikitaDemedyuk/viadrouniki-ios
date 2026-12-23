@@ -450,4 +450,25 @@ struct TripsViewModelTests {
         #expect(storage.trips == page1.data)
         #expect(service.requestedPages == [1, 2])
     }
+
+    @Test func loadFirstPageFailureKeepsStoredTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        )))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        try await storage.replaceTrips(with: page1.data)
+
+        await viewModel.loadFirstPage()
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items == page1.data)
+        #expect(content.refreshError != nil)
+    }
 }
