@@ -124,6 +124,7 @@ final class TripsViewModel {
             var trips = PagedList<Trip>()
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
+            try? await storage?.replaceTrips(with: paginated.data)
         } catch is CancellationError {
             return
         } catch {

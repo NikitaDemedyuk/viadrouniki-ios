@@ -409,4 +409,45 @@ struct TripsViewModelTests {
         let storedTrips = try await storage.loadTrips()
         #expect(storedTrips == page1.data)
     }
+
+    @Test func refreshUpdatesTripsInStorage() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        let emptyPage = Paginated<Trip>(
+            data: [],
+            meta: PageMeta(currentPage: 1, lastPage: 1, total: 0)
+        )
+        service.resultsByPage[1] = .success(emptyPage)
+        await viewModel.refresh()
+
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == emptyPage.data)
+    }
+
+    @Test func loadMoreDoesNotUpdateStorage() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let page2 = try makeTripsPage(fixture: "trips-list-page-2")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        service.resultsByPage[2] = .success(page2)
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(storage.trips == page1.data)
+
+        let lastTrip = try #require(content.trips.items.last)
+        await viewModel.loadMore(after: lastTrip)
+        #expect(storage.trips == page1.data)
+        #expect(service.requestedPages == [1, 2])
+    }
 }
