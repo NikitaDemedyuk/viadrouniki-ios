@@ -54,6 +54,7 @@ final class TripsViewModel {
                 return
             }
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
+            try? await storage?.replaceTrips(with: list.items)
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return

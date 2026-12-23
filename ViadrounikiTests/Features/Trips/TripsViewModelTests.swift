@@ -398,4 +398,15 @@ struct TripsViewModelTests {
         }
         #expect(freshContent.trips.items == page1.data)
     }
+
+    @Test func loadFirstPageSavesFreshTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == page1.data)
+    }
 }
