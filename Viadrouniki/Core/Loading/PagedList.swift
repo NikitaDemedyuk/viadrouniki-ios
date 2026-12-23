@@ -30,3 +30,8 @@ nonisolated struct PagedList<Item: Identifiable & Decodable> {
 
 nonisolated extension PagedList: Equatable where Item: Equatable {}
 nonisolated extension PagedList: Sendable where Item: Sendable {}
+nonisolated extension PagedList {
+    init(items: [Item]) {
+        self.items = items
+    }
+}

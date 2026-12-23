@@ -17,12 +17,14 @@ struct TripsContent {
 final class TripsViewModel {
     private(set) var state: LoadState<TripsContent> = .idle
     private let service: any TripsService
+    private let storage: (any TripsStorage)?
     private let prefetchDistance = 3
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var latestRequestID = 0
 
-    init(service: any TripsService) {
+    init(service: any TripsService, storage: (any TripsStorage)? = nil) {
         self.service = service
+        self.storage = storage
     }
 
     func loadFirstPage() async {
@@ -32,6 +34,19 @@ final class TripsViewModel {
         let requestID = latestRequestID
 
         do {
+            let storedTrips = try? await storage?.loadTrips()
+
+            if let storedTrips, !storedTrips.isEmpty {
+                guard requestID == latestRequestID else {
+                    return
+                }
+
+                state = .loaded(TripsContent(
+                    trips: PagedList(items: storedTrips),
+                    loadMoreState: .idle
+                ))
+            }
+
             let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
             var list = PagedList<Trip>()
             list.append(paginated)

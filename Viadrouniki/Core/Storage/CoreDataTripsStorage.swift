@@ -18,7 +18,7 @@ nonisolated struct CoreDataTripsStorage: TripsStorage {
         }
     }
 
-    func getTrips() async throws -> [Trip] {
+    func loadTrips() async throws -> [Trip] {
         let context = container.newBackgroundContext()
         return try await context.perform {
             let request: NSFetchRequest<TripEntity> = TripEntity.fetchRequest()

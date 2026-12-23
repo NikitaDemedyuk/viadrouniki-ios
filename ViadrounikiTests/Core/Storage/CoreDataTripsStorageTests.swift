@@ -8,7 +8,7 @@ struct CoreDataTripsStorageTests {
         let trips = try JSONDecoder.api.decode(Paginated<Trip>.self, from: data).data
         let storage = CoreDataTripsStorage(inMemory: true)
         try await storage.replaceTrips(with: trips)
-        let localTrips = try await storage.getTrips()
+        let localTrips = try await storage.loadTrips()
         #expect(localTrips.count == trips.count)
         #expect(localTrips == trips)
     }

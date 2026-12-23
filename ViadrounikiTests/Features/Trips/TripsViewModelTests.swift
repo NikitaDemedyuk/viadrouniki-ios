@@ -367,4 +367,35 @@ struct TripsViewModelTests {
         #expect(refreshedContent.trips.items.count == content.trips.items.count)
         #expect(refreshedContent.refreshError == nil)
     }
+
+    @Test func loadFirstPageShowsStoredTripsWhileLoading() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let storedTrip = try #require(page1.data.first)
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        try await storage.replaceTrips(with: [storedTrip])
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        service.holdsFirstPage = true
+        let loading = Task { await viewModel.loadFirstPage() }
+        await Task.yield()
+        #expect(service.requestedPages == [1])
+        let stateWhileLoading = viewModel.state
+
+        service.releaseFirstPage()
+        await loading.value
+
+        guard case let .loaded(storedContent) = stateWhileLoading else {
+            Issue.record("Expected .loaded while loading")
+            return
+        }
+        #expect(storedContent.trips.items == [storedTrip])
+
+        guard case let .loaded(freshContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(freshContent.trips.items == page1.data)
+    }
 }
