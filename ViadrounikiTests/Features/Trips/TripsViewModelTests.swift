@@ -507,4 +507,36 @@ struct TripsViewModelTests {
         #expect(error.statusCode == 500)
         #expect(storage.trips.isEmpty)
     }
+
+    @Test func refreshAfterFailureIncrementsReconnectCount() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        service.tripsResult = .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        ))
+        await viewModel.refresh()
+
+        guard case let .loaded(refreshedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(refreshedContent.trips.items.count == content.trips.items.count)
+        #expect(refreshedContent.refreshError != nil)
+        #expect(refreshedContent.refreshError?.message == "Boom")
+
+        service.tripsResult = .success(page1)
+        await viewModel.refresh()
+        #expect(viewModel.reconnectCount == 1)
+    }
 }

@@ -62,7 +62,7 @@ struct TripsView: View {
 
             ForEach(content.trips.items) { trip in
                 ZStack {
-                    TripCardView(data: TripCardData(trip: trip))
+                    TripCardView(data: TripCardData(trip: trip)).id(viewModel.reconnectCount)
 
                     NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
                         EmptyView()
