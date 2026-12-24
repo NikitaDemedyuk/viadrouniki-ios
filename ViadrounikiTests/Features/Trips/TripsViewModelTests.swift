@@ -569,7 +569,7 @@ struct TripsViewModelTests {
         #expect(service.requestedSortOrders == [.desc, .asc])
     }
 
-    @Test func loadsTripsAfterSortOrderFailure() async throws {
+    @Test func sortOrderFailureKeepsTripsAndRestoresOrder() async throws {
         let page1 = try makeTripsPage(fixture: "trips-list")
 
         let service = ControlledTripsService(tripsResult: .success(page1))
@@ -593,5 +593,29 @@ struct TripsViewModelTests {
         #expect(content.refreshError != nil)
         #expect(content.refreshError?.message == "Boom")
         #expect(viewModel.sortOrder == .desc)
+    }
+
+    @Test func sortOrderRollbackDoesNotReload() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        service.resultsByPage[1] = .failure(error)
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+
+        service.resultsByPage[1] = .success(page1)
+        await viewModel.loadAfterSortOrderChanged()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        #expect(service.requestedSortOrders == [.desc, .asc])
+        #expect(content.refreshError != nil)
     }
 }

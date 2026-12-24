@@ -156,6 +156,9 @@ final class TripsViewModel {
     func loadAfterSortOrderChanged() async {
         latestRequestID += 1
         let requestID = latestRequestID
+        guard sortOrder != loadedSortOrder else {
+            return
+        }
         let order = sortOrder
 
         do {
