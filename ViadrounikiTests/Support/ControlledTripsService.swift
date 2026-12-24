@@ -3,6 +3,7 @@
 final class ControlledTripsService: TripsService {
     private(set) var requestedSlugs: [String] = []
     private(set) var requestedPages: [Int] = []
+    private(set) var requestedSortOrders: [TripSortOrder] = []
     var resultsByPage: [Int: Result<Paginated<Trip>, any Error>] = [:]
     var tripResult: Result<Trip, any Error>?
     var tripsResult: Result<Paginated<Trip>, any Error>
@@ -27,7 +28,8 @@ final class ControlledTripsService: TripsService {
         return try tripResult.get()
     }
 
-    func fetchTrips(page: Int, sortOrder _: TripSortOrder) async throws -> Paginated<Trip> {
+    func fetchTrips(page: Int, sortOrder: TripSortOrder) async throws -> Paginated<Trip> {
+        requestedSortOrders.append(sortOrder)
         requestedPages.append(page)
 
         let result = resultsByPage[page] ?? tripsResult

@@ -4,6 +4,12 @@ import Testing
 
 @MainActor
 struct TripsViewModelTests {
+    let error = APIError.server(
+        status: 500,
+        code: nil,
+        message: "Boom"
+    )
+
     private func makeTripsPage(fixture name: String) throws -> Paginated<Trip> {
         let data = try loadFixture(name)
         return try JSONDecoder.api.decode(Paginated<Trip>.self, from: data)
@@ -538,5 +544,54 @@ struct TripsViewModelTests {
         service.tripsResult = .success(page1)
         await viewModel.refresh()
         #expect(viewModel.reconnectCount == 1)
+    }
+
+    @Test func loadsTripsAfterSortOrderChanged() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let page2 = try makeTripsPage(fixture: "trips-list-page-2")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        service.resultsByPage[1] = .success(page2)
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == page1.data)
+        #expect(content.trips.items == page2.data)
+        #expect(service.requestedSortOrders == [.desc, .asc])
+    }
+
+    @Test func loadsTripsAfterSortOrderFailure() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        service.resultsByPage[1] = .failure(error)
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == page1.data)
+        #expect(content.trips.items == page1.data)
+        #expect(service.requestedSortOrders == [.desc, .asc])
+        #expect(content.refreshError != nil)
+        #expect(content.refreshError?.message == "Boom")
+        #expect(viewModel.sortOrder == .desc)
     }
 }
