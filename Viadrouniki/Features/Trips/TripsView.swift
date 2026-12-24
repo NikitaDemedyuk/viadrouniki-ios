@@ -8,9 +8,12 @@ struct TripsView: View {
         top: 0, leading: Spacing.md, bottom: 0, trailing: Spacing.md
     )
 
-    init(tripsService: any TripsService) {
+    init(tripsService: any TripsService, tripsStorage: (any TripsStorage)? = nil) {
         self.tripsService = tripsService
-        _viewModel = State(initialValue: TripsViewModel(service: tripsService))
+        _viewModel = State(initialValue: TripsViewModel(
+            service: tripsService,
+            storage: tripsStorage
+        ))
     }
 
     var body: some View {
@@ -59,7 +62,7 @@ struct TripsView: View {
 
             ForEach(content.trips.items) { trip in
                 ZStack {
-                    TripCardView(data: TripCardData(trip: trip))
+                    TripCardView(data: TripCardData(trip: trip)).id(viewModel.reconnectCount)
 
                     NavigationLink(value: TripRoute(slug: trip.slug, preview: trip)) {
                         EmptyView()

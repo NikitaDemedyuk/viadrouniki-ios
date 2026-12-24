@@ -16,13 +16,16 @@ struct TripsContent {
 @Observable
 final class TripsViewModel {
     private(set) var state: LoadState<TripsContent> = .idle
+    private(set) var reconnectCount: Int = 0
     private let service: any TripsService
+    private let storage: (any TripsStorage)?
     private let prefetchDistance = 3
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var latestRequestID = 0
 
-    init(service: any TripsService) {
+    init(service: any TripsService, storage: (any TripsStorage)? = nil) {
         self.service = service
+        self.storage = storage
     }
 
     func loadFirstPage() async {
@@ -32,6 +35,19 @@ final class TripsViewModel {
         let requestID = latestRequestID
 
         do {
+            let storedTrips = try? await storage?.loadTrips()
+
+            if let storedTrips, !storedTrips.isEmpty {
+                guard requestID == latestRequestID else {
+                    return
+                }
+
+                state = .loaded(TripsContent(
+                    trips: PagedList(items: storedTrips),
+                    loadMoreState: .idle
+                ))
+            }
+
             let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
             var list = PagedList<Trip>()
             list.append(paginated)
@@ -39,6 +55,7 @@ final class TripsViewModel {
                 return
             }
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
+            try? await storage?.replaceTrips(with: list.items)
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return
@@ -48,7 +65,12 @@ final class TripsViewModel {
             guard requestID == latestRequestID else {
                 return
             }
-            state = .failed(LoadError(error))
+            if case var .loaded(content) = state {
+                content.refreshError = LoadError(error)
+                state = .loaded(content)
+            } else {
+                state = .failed(LoadError(error))
+            }
         }
     }
 
@@ -98,7 +120,7 @@ final class TripsViewModel {
         isRefreshing = true
         defer { isRefreshing = false }
 
-        guard case .loaded = state else {
+        guard case let .loaded(content) = state else {
             await loadFirstPage()
             return
         }
@@ -107,7 +129,11 @@ final class TripsViewModel {
             let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
             var trips = PagedList<Trip>()
             trips.append(paginated)
+            if content.refreshError != nil {
+                reconnectCount += 1
+            }
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
+            try? await storage?.replaceTrips(with: paginated.data)
         } catch is CancellationError {
             return
         } catch {

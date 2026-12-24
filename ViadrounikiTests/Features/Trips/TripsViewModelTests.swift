@@ -367,4 +367,176 @@ struct TripsViewModelTests {
         #expect(refreshedContent.trips.items.count == content.trips.items.count)
         #expect(refreshedContent.refreshError == nil)
     }
+
+    @Test func loadFirstPageShowsStoredTripsWhileLoading() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let storedTrip = try #require(page1.data.first)
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        try await storage.replaceTrips(with: [storedTrip])
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        service.holdsFirstPage = true
+        let loading = Task { await viewModel.loadFirstPage() }
+        await Task.yield()
+        #expect(service.requestedPages == [1])
+        let stateWhileLoading = viewModel.state
+
+        service.releaseFirstPage()
+        await loading.value
+
+        guard case let .loaded(storedContent) = stateWhileLoading else {
+            Issue.record("Expected .loaded while loading")
+            return
+        }
+        #expect(storedContent.trips.items == [storedTrip])
+
+        guard case let .loaded(freshContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(freshContent.trips.items == page1.data)
+    }
+
+    @Test func loadFirstPageSavesFreshTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == page1.data)
+    }
+
+    @Test func refreshUpdatesTripsInStorage() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        let emptyPage = Paginated<Trip>(
+            data: [],
+            meta: PageMeta(currentPage: 1, lastPage: 1, total: 0)
+        )
+        service.resultsByPage[1] = .success(emptyPage)
+        await viewModel.refresh()
+
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == emptyPage.data)
+    }
+
+    @Test func loadMoreDoesNotUpdateStorage() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let page2 = try makeTripsPage(fixture: "trips-list-page-2")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        service.resultsByPage[2] = .success(page2)
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(storage.trips == page1.data)
+
+        let lastTrip = try #require(content.trips.items.last)
+        await viewModel.loadMore(after: lastTrip)
+        #expect(storage.trips == page1.data)
+        #expect(service.requestedPages == [1, 2])
+    }
+
+    @Test func loadFirstPageFailureKeepsStoredTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        )))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        try await storage.replaceTrips(with: page1.data)
+
+        await viewModel.loadFirstPage()
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items == page1.data)
+        #expect(content.refreshError != nil)
+    }
+
+    @Test func loadFirstPageShowsFreshTripsWhenStorageFails() async throws {
+        let trips = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(trips))
+        let storage = InMemoryTripsStorage()
+        storage.error = APIError.server(status: 500, code: nil, message: "Disk")
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items.count == trips.data.count)
+        #expect(storage.trips.isEmpty)
+    }
+
+    @Test func loadFirstPageShowsErrorWhenStorageAndNetworkFail() async {
+        let service = ControlledTripsService(tripsResult: .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        )))
+        let storage = InMemoryTripsStorage()
+        storage.error = APIError.server(status: 500, code: nil, message: "Disk")
+        let viewModel = TripsViewModel(service: service, storage: storage)
+
+        await viewModel.loadFirstPage()
+        guard case let .failed(error) = viewModel.state else {
+            Issue.record("Expected .failed")
+            return
+        }
+        #expect(error.message == "Boom")
+        #expect(error.statusCode == 500)
+        #expect(storage.trips.isEmpty)
+    }
+
+    @Test func refreshAfterFailureIncrementsReconnectCount() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        service.tripsResult = .failure(APIError.server(
+            status: 500,
+            code: nil,
+            message: "Boom"
+        ))
+        await viewModel.refresh()
+
+        guard case let .loaded(refreshedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(refreshedContent.trips.items.count == content.trips.items.count)
+        #expect(refreshedContent.refreshError != nil)
+        #expect(refreshedContent.refreshError?.message == "Boom")
+
+        service.tripsResult = .success(page1)
+        await viewModel.refresh()
+        #expect(viewModel.reconnectCount == 1)
+    }
 }
