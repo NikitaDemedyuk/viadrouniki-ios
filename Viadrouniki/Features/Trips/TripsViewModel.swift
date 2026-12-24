@@ -64,7 +64,9 @@ final class TripsViewModel {
                 return
             }
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
-            try? await storage?.replaceTrips(with: list.items)
+            if sortOrder == .desc {
+                try? await storage?.replaceTrips(with: list.items)
+            }
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return
@@ -142,7 +144,10 @@ final class TripsViewModel {
                 reconnectCount += 1
             }
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
-            try? await storage?.replaceTrips(with: paginated.data)
+            if sortOrder == .desc {
+                try? await storage?.replaceTrips(with: paginated.data)
+            }
+
         } catch is CancellationError {
             return
         } catch {

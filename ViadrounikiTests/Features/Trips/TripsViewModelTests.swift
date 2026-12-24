@@ -670,4 +670,26 @@ struct TripsViewModelTests {
         #expect(viewModel.sortOrder == .desc)
         #expect(content.refreshError == nil)
     }
+
+    @Test func refreshInOldestOrderDoesNotReplaceStoredTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+
+        let emptyPage = Paginated<Trip>(
+            data: [],
+            meta: PageMeta(currentPage: 1, lastPage: 1, total: 0)
+        )
+        service.resultsByPage[1] = .success(emptyPage)
+        await viewModel.refresh()
+
+        let storedTrips = try await storage.loadTrips()
+        #expect(storedTrips == page1.data)
+    }
 }
