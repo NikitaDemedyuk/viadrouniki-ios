@@ -37,14 +37,24 @@ struct TripsView: View {
                         }
                     }
                 }
-            }.navigationTitle("Trips")
-                .task {
-                    if case .idle = viewModel.state {
-                        await viewModel.loadFirstPage()
+            }.toolbar {
+                Menu {
+                    Picker("Sort", selection: $viewModel.sortOrder) {
+                        Text("Oldest first").tag(TripSortOrder.asc)
+                        Text("Newest first").tag(TripSortOrder.desc)
                     }
-                }.navigationDestination(for: TripRoute.self, destination: {
-                    route in TripDetailView(route: route, service: tripsService)
-                })
+                } label: {
+                    Label("Sort", systemImage: "arrow.up.arrow.down")
+                }.disabled(!viewModel.canSort)
+            }
+            .navigationTitle("Trips")
+            .task {
+                if case .idle = viewModel.state {
+                    await viewModel.loadFirstPage()
+                }
+            }.navigationDestination(for: TripRoute.self, destination: {
+                route in TripDetailView(route: route, service: tripsService)
+            })
         }
     }
 

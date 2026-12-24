@@ -20,12 +20,20 @@ final class TripsViewModel {
     private let service: any TripsService
     private let storage: (any TripsStorage)?
     private let prefetchDistance = 3
+    var sortOrder = TripSortOrder.desc
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var latestRequestID = 0
 
     init(service: any TripsService, storage: (any TripsStorage)? = nil) {
         self.service = service
         self.storage = storage
+    }
+
+    var canSort: Bool {
+        if case let .loaded(content) = state {
+            return content.trips.meta != nil
+        }
+        return false
     }
 
     func loadFirstPage() async {
@@ -48,7 +56,7 @@ final class TripsViewModel {
                 ))
             }
 
-            let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: sortOrder)
             var list = PagedList<Trip>()
             list.append(paginated)
             guard requestID == latestRequestID else {
@@ -101,7 +109,7 @@ final class TripsViewModel {
         var trips = content.trips
 
         do {
-            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: sortOrder)
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
         } catch is CancellationError {
@@ -126,7 +134,7 @@ final class TripsViewModel {
         }
 
         do {
-            let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: sortOrder)
             var trips = PagedList<Trip>()
             trips.append(paginated)
             if content.refreshError != nil {
