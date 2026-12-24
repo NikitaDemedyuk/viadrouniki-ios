@@ -175,6 +175,9 @@ final class TripsViewModel {
             }
 
         } catch {
+            guard requestID == latestRequestID else {
+                return
+            }
             sortOrder = loadedSortOrder
             if case var .loaded(content) = state {
                 content.refreshError = LoadError(error)

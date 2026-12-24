@@ -618,4 +618,34 @@ struct TripsViewModelTests {
         #expect(service.requestedSortOrders == [.desc, .asc])
         #expect(content.refreshError != nil)
     }
+
+    @Test func sortOrderStaleFailureIsIgnored() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+
+        await viewModel.loadFirstPage()
+        service.holdsFirstPage = true
+        service.resultsByPage[1] = .failure(error)
+
+        viewModel.sortOrder = .asc
+        let first = Task {
+            await viewModel.loadAfterSortOrderChanged()
+        }
+        await Task.yield()
+        #expect(service.requestedSortOrders == [.desc, .asc])
+
+        viewModel.sortOrder = .desc
+        await viewModel.loadAfterSortOrderChanged()
+        service.releaseFirstPage()
+        await first.value
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items == page1.data)
+        #expect(viewModel.sortOrder == .desc)
+        #expect(content.refreshError == nil)
+    }
 }
