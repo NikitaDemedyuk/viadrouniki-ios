@@ -174,6 +174,11 @@ final class TripsViewModel {
                 try? await storage?.replaceTrips(with: list.items)
             }
 
+        } catch is CancellationError {
+            guard requestID == latestRequestID else {
+                return
+            }
+            sortOrder = loadedSortOrder
         } catch {
             guard requestID == latestRequestID else {
                 return

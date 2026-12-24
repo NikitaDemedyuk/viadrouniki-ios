@@ -648,4 +648,26 @@ struct TripsViewModelTests {
         #expect(viewModel.sortOrder == .desc)
         #expect(content.refreshError == nil)
     }
+
+    @Test func sortOrderCancellationDoesNotShowError() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let storage = InMemoryTripsStorage()
+        let viewModel = TripsViewModel(service: service, storage: storage)
+        await viewModel.loadFirstPage()
+
+        service.resultsByPage[1] = .failure(CancellationError())
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        #expect(content.trips.items == page1.data)
+        #expect(viewModel.sortOrder == .desc)
+        #expect(content.refreshError == nil)
+    }
 }
