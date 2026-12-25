@@ -136,21 +136,30 @@ final class TripsViewModel {
             return
         }
 
+        let order = loadedSortOrder
+
         do {
-            let paginated = try await service.fetchTrips(page: 1, sortOrder: sortOrder)
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: order)
+            guard order == loadedSortOrder else {
+                return
+            }
             var trips = PagedList<Trip>()
             trips.append(paginated)
             if content.refreshError != nil {
                 reconnectCount += 1
             }
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
-            if sortOrder == .desc {
+            if order == .desc {
                 try? await storage?.replaceTrips(with: paginated.data)
             }
 
         } catch is CancellationError {
             return
         } catch {
+            guard order == loadedSortOrder else {
+                return
+            }
+
             if case var .loaded(content) = state {
                 content.refreshError = LoadError(error)
                 state = .loaded(content)
