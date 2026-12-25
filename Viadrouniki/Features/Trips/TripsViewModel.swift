@@ -20,12 +20,21 @@ final class TripsViewModel {
     private let service: any TripsService
     private let storage: (any TripsStorage)?
     private let prefetchDistance = 3
+    var sortOrder = TripSortOrder.desc
+    @ObservationIgnored private var loadedSortOrder = TripSortOrder.desc
     @ObservationIgnored private var isRefreshing = false
     @ObservationIgnored private var latestRequestID = 0
 
     init(service: any TripsService, storage: (any TripsStorage)? = nil) {
         self.service = service
         self.storage = storage
+    }
+
+    var canSort: Bool {
+        if case let .loaded(content) = state {
+            return content.trips.meta != nil
+        }
+        return false
     }
 
     func loadFirstPage() async {
@@ -48,14 +57,16 @@ final class TripsViewModel {
                 ))
             }
 
-            let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: sortOrder)
             var list = PagedList<Trip>()
             list.append(paginated)
             guard requestID == latestRequestID else {
                 return
             }
             state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
-            try? await storage?.replaceTrips(with: list.items)
+            if sortOrder == .desc {
+                try? await storage?.replaceTrips(with: list.items)
+            }
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return
@@ -93,21 +104,32 @@ final class TripsViewModel {
         guard let currentPage = content.trips.meta?.currentPage else {
             return
         }
+
         let nextPage = currentPage + 1
         var updatedContent = content
         updatedContent.loadMoreState = .loading
         state = .loaded(updatedContent)
 
         var trips = content.trips
+        let order = loadedSortOrder
 
         do {
-            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: order)
+            guard order == loadedSortOrder else {
+                return
+            }
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
         } catch is CancellationError {
+            guard order == loadedSortOrder else {
+                return
+            }
             updatedContent.loadMoreState = .idle
             state = .loaded(updatedContent)
         } catch {
+            guard order == loadedSortOrder else {
+                return
+            }
             updatedContent.loadMoreState = .failed(LoadError(error))
             state = .loaded(updatedContent)
         }
@@ -125,18 +147,67 @@ final class TripsViewModel {
             return
         }
 
+        let order = loadedSortOrder
+
         do {
-            let paginated = try await service.fetchTrips(page: 1, sortOrder: .desc)
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: order)
+            guard order == loadedSortOrder else {
+                return
+            }
             var trips = PagedList<Trip>()
             trips.append(paginated)
             if content.refreshError != nil {
                 reconnectCount += 1
             }
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
-            try? await storage?.replaceTrips(with: paginated.data)
+            if order == .desc {
+                try? await storage?.replaceTrips(with: paginated.data)
+            }
         } catch is CancellationError {
             return
         } catch {
+            guard order == loadedSortOrder else {
+                return
+            }
+            if case var .loaded(content) = state {
+                content.refreshError = LoadError(error)
+                state = .loaded(content)
+            }
+        }
+    }
+
+    func loadAfterSortOrderChanged() async {
+        latestRequestID += 1
+        let requestID = latestRequestID
+
+        guard sortOrder != loadedSortOrder else {
+            return
+        }
+
+        let order = sortOrder
+
+        do {
+            let paginated = try await service.fetchTrips(page: 1, sortOrder: sortOrder)
+            var list = PagedList<Trip>()
+            list.append(paginated)
+            guard requestID == latestRequestID else {
+                return
+            }
+            state = .loaded(TripsContent(trips: list, loadMoreState: .idle))
+            loadedSortOrder = order
+            if sortOrder == .desc {
+                try? await storage?.replaceTrips(with: list.items)
+            }
+        } catch is CancellationError {
+            guard requestID == latestRequestID else {
+                return
+            }
+            sortOrder = loadedSortOrder
+        } catch {
+            guard requestID == latestRequestID else {
+                return
+            }
+            sortOrder = loadedSortOrder
             if case var .loaded(content) = state {
                 content.refreshError = LoadError(error)
                 state = .loaded(content)
