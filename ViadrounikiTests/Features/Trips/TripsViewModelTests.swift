@@ -722,4 +722,33 @@ struct TripsViewModelTests {
         #expect(content.trips.items == page2.data)
         #expect(viewModel.sortOrder == .asc)
     }
+
+    @Test func staleLoadMoreDoesNotReplaceSortedTrips() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let page2 = try makeTripsPage(fixture: "trips-list-page-2")
+
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+
+        await viewModel.loadFirstPage()
+        service.resultsByPage[2] = .success(page2)
+        service.holdsNextPage = true
+        let lastTrip = try #require(page1.data.last)
+        let first = Task {
+            await viewModel.loadMore(after: lastTrip)
+        }
+        await Task.yield()
+        #expect(service.requestedPages == [1, 2])
+
+        viewModel.sortOrder = .asc
+        await viewModel.loadAfterSortOrderChanged()
+        service.releaseFirstPage()
+        await first.value
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.trips.items == page1.data)
+    }
 }

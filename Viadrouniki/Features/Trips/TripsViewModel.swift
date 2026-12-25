@@ -104,21 +104,32 @@ final class TripsViewModel {
         guard let currentPage = content.trips.meta?.currentPage else {
             return
         }
+
         let nextPage = currentPage + 1
         var updatedContent = content
         updatedContent.loadMoreState = .loading
         state = .loaded(updatedContent)
 
         var trips = content.trips
+        let order = loadedSortOrder
 
         do {
-            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: sortOrder)
+            let paginated = try await service.fetchTrips(page: nextPage, sortOrder: order)
+            guard order == loadedSortOrder else {
+                return
+            }
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
         } catch is CancellationError {
+            guard order == loadedSortOrder else {
+                return
+            }
             updatedContent.loadMoreState = .idle
             state = .loaded(updatedContent)
         } catch {
+            guard order == loadedSortOrder else {
+                return
+            }
             updatedContent.loadMoreState = .failed(LoadError(error))
             state = .loaded(updatedContent)
         }
@@ -152,14 +163,12 @@ final class TripsViewModel {
             if order == .desc {
                 try? await storage?.replaceTrips(with: paginated.data)
             }
-
         } catch is CancellationError {
             return
         } catch {
             guard order == loadedSortOrder else {
                 return
             }
-
             if case var .loaded(content) = state {
                 content.refreshError = LoadError(error)
                 state = .loaded(content)
@@ -170,9 +179,11 @@ final class TripsViewModel {
     func loadAfterSortOrderChanged() async {
         latestRequestID += 1
         let requestID = latestRequestID
+
         guard sortOrder != loadedSortOrder else {
             return
         }
+
         let order = sortOrder
 
         do {
@@ -187,7 +198,6 @@ final class TripsViewModel {
             if sortOrder == .desc {
                 try? await storage?.replaceTrips(with: list.items)
             }
-
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return

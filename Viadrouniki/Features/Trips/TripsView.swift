@@ -37,7 +37,8 @@ struct TripsView: View {
                         }
                     }
                 }
-            }.toolbar {
+            }
+            .toolbar {
                 Menu {
                     Picker("Sort", selection: $viewModel.sortOrder) {
                         Text("Oldest first").tag(TripSortOrder.asc)
@@ -46,19 +47,20 @@ struct TripsView: View {
                 } label: {
                     Label("Sort", systemImage: "arrow.up.arrow.down")
                 }.disabled(!viewModel.canSort)
-            }.navigationTitle("Trips")
-                .onChange(of: viewModel.sortOrder) {
-                    Task {
-                        await viewModel.loadAfterSortOrderChanged()
-                    }
+            }
+            .navigationTitle("Trips")
+            .onChange(of: viewModel.sortOrder) {
+                Task {
+                    await viewModel.loadAfterSortOrderChanged()
                 }
-                .task {
-                    if case .idle = viewModel.state {
-                        await viewModel.loadFirstPage()
-                    }
-                }.navigationDestination(for: TripRoute.self, destination: {
-                    route in TripDetailView(route: route, service: tripsService)
-                })
+            }
+            .task {
+                if case .idle = viewModel.state {
+                    await viewModel.loadFirstPage()
+                }
+            }.navigationDestination(for: TripRoute.self, destination: {
+                route in TripDetailView(route: route, service: tripsService)
+            })
         }
     }
 

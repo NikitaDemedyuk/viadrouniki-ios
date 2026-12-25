@@ -8,6 +8,7 @@ final class ControlledTripsService: TripsService {
     var tripResult: Result<Trip, any Error>?
     var tripsResult: Result<Paginated<Trip>, any Error>
     var holdsFirstPage = false
+    var holdsNextPage = false
     private var heldContinuation: CheckedContinuation<Void, Never>?
 
     init(
@@ -36,6 +37,13 @@ final class ControlledTripsService: TripsService {
 
         if page == 1, holdsFirstPage {
             holdsFirstPage = false
+            await withCheckedContinuation { continuation in
+                heldContinuation = continuation
+            }
+        }
+
+        if page > 1, holdsNextPage {
+            holdsNextPage = false
             await withCheckedContinuation { continuation in
                 heldContinuation = continuation
             }
