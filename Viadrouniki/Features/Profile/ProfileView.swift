@@ -3,10 +3,13 @@ import SwiftUI
 struct ProfileView: View {
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
-                "Profile",
-                systemImage: "person.crop.circle"
-            )
+            List {
+                NavigationLink {
+                    SettingsView()
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+            }
             .navigationTitle("Profile")
         }
     }
