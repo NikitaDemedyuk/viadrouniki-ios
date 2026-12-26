@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     let dependencies: AppDependencies
+    @AppStorage("appTheme") private var appTheme = AppTheme.system
 
     var body: some View {
         TabView {
@@ -21,6 +22,7 @@ struct RootView: View {
                 ProfileView()
             }
         }
+        .preferredColorScheme(appTheme.colorScheme)
     }
 }
 
