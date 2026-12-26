@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     let dependencies: AppDependencies
-    @AppStorage("appTheme") private var appTheme = AppTheme.system
+    @AppStorage(AppTheme.storageKey) private var appTheme = AppTheme.system
 
     var body: some View {
         TabView {
