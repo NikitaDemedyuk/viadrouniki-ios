@@ -5,6 +5,8 @@ nonisolated enum AppTheme: String, CaseIterable {
     case light
     case dark
 
+    static let storageKey = "appTheme"
+
     var colorScheme: ColorScheme? {
         switch self {
         case .system:
