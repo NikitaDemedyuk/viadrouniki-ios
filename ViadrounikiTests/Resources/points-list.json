@@ -1,0 +1,257 @@
+{
+    "data": [
+        {
+            "id": 1369,
+            "name": "\"Зубр\"",
+            "slug": "zubr",
+            "type": {
+                "id": 6,
+                "name": "Памятник",
+                "slug": "monument",
+                "icon": "fa:FaMonument",
+                "icon_media": null,
+                "color": "rgb(210,3,193)",
+                "sort_order": 6,
+                "is_active": true,
+                "created_at": "2026-01-30T18:55:47.000000Z",
+                "updated_at": "2026-02-15T09:33:42.000000Z"
+            },
+            "address": "Петковичи, Барановичский район, Брестская область",
+            "latitude": "53.29961000",
+            "longitude": "26.36828200",
+            "description": "",
+            "short_description": "апра",
+            "external_links": [
+                {
+                    "url": "https://orda.of.by/.map/?53.29961,26.368282",
+                    "label": "map"
+                },
+                {
+                    "url": "https://globustut.by/petkovichi/index.htm",
+                    "label": "link"
+                }
+            ],
+            "main_photo": {
+                "id": 1946,
+                "url": "https://api.viadrouniki.by/storage/attractions/globustut_1369_upm6zYpc_desktop.jpg",
+                "url_mobile": "https://api.viadrouniki.by/storage/attractions/globustut_1369_upm6zYpc_mobile.jpg",
+                "alt": null
+            },
+            "photos": [
+                {
+                    "id": 1942,
+                    "media_id": 1946,
+                    "url": "https://api.viadrouniki.by/storage/attractions/globustut_1369_upm6zYpc_desktop.jpg",
+                    "url_mobile": "https://api.viadrouniki.by/storage/attractions/globustut_1369_upm6zYpc_mobile.jpg",
+                    "alt": null,
+                    "is_main": true,
+                    "sort_order": 1,
+                    "source": "attraction"
+                }
+            ],
+            "trips_count": 0,
+            "photos_count": 1,
+            "is_active": true,
+            "created_at": "2026-02-08T17:46:04.000000Z",
+            "updated_at": "2026-07-03T17:08:37.000000Z"
+        },
+        {
+            "id": 1296,
+            "name": "\"камень казака\"",
+            "slug": "kamen-kazaka",
+            "type": {
+                "id": 6,
+                "name": "Памятник",
+                "slug": "monument",
+                "icon": "fa:FaMonument",
+                "icon_media": null,
+                "color": "rgb(210,3,193)",
+                "sort_order": 6,
+                "is_active": true,
+                "created_at": "2026-01-30T18:55:47.000000Z",
+                "updated_at": "2026-02-15T09:33:42.000000Z"
+            },
+            "address": "Узда, Город (районный центр), Узденский район, Минская область",
+            "latitude": "53.45989800",
+            "longitude": "27.21888500",
+            "description": "",
+            "short_description": null,
+            "external_links": {
+                "map": "https://orda.of.by/.map/?53.459898,27.218885",
+                "link": "https://globustut.by/uzda/index.htm"
+            },
+            "main_photo": {
+                "id": 1772,
+                "url": "https://api.viadrouniki.by/storage/attractions/globustut_1296_nlyttlvl_desktop.jpg",
+                "url_mobile": "https://api.viadrouniki.by/storage/attractions/globustut_1296_nlyttlvl_mobile.jpg",
+                "alt": null
+            },
+            "photos": [
+                {
+                    "id": 1768,
+                    "media_id": 1772,
+                    "url": "https://api.viadrouniki.by/storage/attractions/globustut_1296_nlyttlvl_desktop.jpg",
+                    "url_mobile": "https://api.viadrouniki.by/storage/attractions/globustut_1296_nlyttlvl_mobile.jpg",
+                    "alt": null,
+                    "is_main": true,
+                    "sort_order": 1,
+                    "source": "attraction"
+                },
+                {
+                    "id": 4525,
+                    "media_id": 4529,
+                    "url": "https://api.viadrouniki.by/storage/attractions/globustut_1296_LPuwtvam_desktop.jpg",
+                    "url_mobile": "https://api.viadrouniki.by/storage/attractions/globustut_1296_LPuwtvam_mobile.jpg",
+                    "alt": null,
+                    "is_main": false,
+                    "sort_order": 2,
+                    "source": "attraction"
+                }
+            ],
+            "trips_count": 0,
+            "photos_count": 2,
+            "is_active": true,
+            "created_at": "2026-02-08T17:36:29.000000Z",
+            "updated_at": "2026-07-03T17:08:38.000000Z"
+        },
+        {
+            "id": 321,
+            "name": "\"Па-першае, я з Пінска...\"",
+            "slug": "pa-pershae-ya-z-pinska",
+            "type": {
+                "id": 6,
+                "name": "Памятник",
+                "slug": "monument",
+                "icon": "fa:FaMonument",
+                "icon_media": null,
+                "color": "rgb(210,3,193)",
+                "sort_order": 6,
+                "is_active": true,
+                "created_at": "2026-01-30T18:55:47.000000Z",
+                "updated_at": "2026-02-15T09:33:42.000000Z"
+            },
+            "address": "",
+            "latitude": "52.11213750",
+            "longitude": "26.10522720",
+            "description": "",
+            "short_description": null,
+            "external_links": null,
+            "main_photo": null,
+            "photos": [],
+            "trips_count": 1,
+            "photos_count": 0,
+            "is_active": true,
+            "created_at": "2026-02-08T13:10:13.000000Z",
+            "updated_at": "2026-03-08T07:54:39.000000Z"
+        }
+    ],
+    "links": {
+        "first": "https://api.viadrouniki.by/v1/attractions?page=1",
+        "last": "https://api.viadrouniki.by/v1/attractions?page=214",
+        "prev": null,
+        "next": "https://api.viadrouniki.by/v1/attractions?page=2"
+    },
+    "meta": {
+        "current_page": 1,
+        "from": 1,
+        "last_page": 214,
+        "links": [
+            {
+                "url": null,
+                "label": "pagination.previous",
+                "page": null,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=1",
+                "label": "1",
+                "page": 1,
+                "active": true
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=2",
+                "label": "2",
+                "page": 2,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=3",
+                "label": "3",
+                "page": 3,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=4",
+                "label": "4",
+                "page": 4,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=5",
+                "label": "5",
+                "page": 5,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=6",
+                "label": "6",
+                "page": 6,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=7",
+                "label": "7",
+                "page": 7,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=8",
+                "label": "8",
+                "page": 8,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=9",
+                "label": "9",
+                "page": 9,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=10",
+                "label": "10",
+                "page": 10,
+                "active": false
+            },
+            {
+                "url": null,
+                "label": "...",
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=213",
+                "label": "213",
+                "page": 213,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=214",
+                "label": "214",
+                "page": 214,
+                "active": false
+            },
+            {
+                "url": "https://api.viadrouniki.by/v1/attractions?page=2",
+                "label": "pagination.next",
+                "page": 2,
+                "active": false
+            }
+        ],
+        "path": "https://api.viadrouniki.by/v1/attractions",
+        "per_page": 3,
+        "to": 3,
+        "total": 642,
+        "pagination_default_per_page": 15,
+        "pagination_max_per_page": 100,
+        "attraction_map_radius_km_default": 10
+    }
+}
