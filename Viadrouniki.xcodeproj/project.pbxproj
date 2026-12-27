@@ -25,6 +25,7 @@
 		111D92E730C05A6A00D33B0F /* Exceptions for "Viadrouniki" folder in "ViadrounikiTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				"Resources/PreviewData/points-list.json",
 				"Resources/PreviewData/trip-detail.json",
 				"Resources/PreviewData/trips-empty.json",
 				"Resources/PreviewData/trips-list.json",
