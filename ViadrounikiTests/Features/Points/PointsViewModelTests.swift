@@ -48,4 +48,15 @@ struct PointsViewModelTests {
         #expect(error.message == "Boom")
         #expect(error.statusCode == 500)
     }
+
+    @Test func searchChangedWithSameTextRequestsOnce() async {
+        let service = ControlledPointsService()
+        let viewModel = PointsViewModel(service: service, delay: .zero)
+        viewModel.search = "мир"
+        await viewModel.searchChanged()
+
+        await viewModel.searchChanged()
+
+        #expect(service.requestedSearches == ["мир"])
+    }
 }

@@ -39,12 +39,15 @@ struct PointsView: View {
                     }
                 }
             }
-            .task {
-                if case .idle = viewModel.state {
-                    await viewModel.loadFirstPage()
-                }
+            .task(id: viewModel.search) {
+                await viewModel.searchChanged()
             }
             .navigationTitle("Points")
+            .searchable(
+                text: $viewModel.search,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Поиск по точкам"
+            )
         }
     }
 }
