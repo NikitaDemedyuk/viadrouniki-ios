@@ -1,17 +1,78 @@
 import SwiftUI
 
 struct PointsView: View {
+    @State private var viewModel: PointsViewModel
+
+    init(pointsService: any PointsService) {
+        _viewModel = State(initialValue: PointsViewModel(service: pointsService))
+    }
+
     var body: some View {
         NavigationStack {
-            ContentUnavailableView(
-                "Points",
-                systemImage: "mappin.and.ellipse"
-            )
+            Group {
+                switch viewModel.state {
+                case .idle, .loading:
+                    ProgressView()
+                case let .loaded(content):
+                    if content.points.items.isEmpty {
+                        ContentUnavailableView {
+                            Label("No points yet", systemImage: "mappin.and.ellipse")
+                        } description: {
+                            Text("Check back later.")
+                        }
+                    } else {
+                        List {
+                            ForEach(content.points.items) { point in
+                                VStack(alignment: .leading) {
+                                    Text(point.name)
+                                    if let type = point.type {
+                                        Text(type.name).font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                case let .failed(error):
+                    LoadErrorView(title: "Couldn't load points", message: error.message) {
+                        Task { await viewModel.loadFirstPage() }
+                    }
+                }
+            }
+            .task {
+                if case .idle = viewModel.state {
+                    await viewModel.loadFirstPage()
+                }
+            }
             .navigationTitle("Points")
         }
     }
 }
 
-#Preview {
-    PointsView()
+#Preview("Loaded (Light)") {
+    PointsView(pointsService: MockPointsService())
+}
+
+#Preview("Loaded (Dark)") {
+    PointsView(pointsService: MockPointsService()).preferredColorScheme(.dark)
+}
+
+#Preview("Error") {
+    PointsView(
+        pointsService: MockPointsService(
+            behavior: .failure(.transport(URLError(.notConnectedToInternet)))
+        )
+    )
+}
+
+#Preview("Empty") {
+    PointsView(pointsService: MockPointsService(behavior: .empty))
+}
+
+#Preview("Loading (Light)") {
+    PointsView(pointsService: MockPointsService(behavior: .loading))
+}
+
+#Preview("Loading (Dark)") {
+    PointsView(pointsService: MockPointsService(behavior: .loading)).preferredColorScheme(.dark)
 }

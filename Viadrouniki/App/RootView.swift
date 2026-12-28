@@ -13,7 +13,7 @@ struct RootView: View {
                 )
             }
             Tab("Points", systemImage: "mappin.and.ellipse") {
-                PointsView()
+                PointsView(pointsService: dependencies.pointsService)
             }
             Tab("Cars", systemImage: "car") {
                 CarsView()
@@ -27,5 +27,9 @@ struct RootView: View {
 }
 
 #Preview {
-    RootView(dependencies: AppDependencies(tripsService: MockTripsService(), tripsStorage: nil))
+    RootView(dependencies: AppDependencies(
+        tripsService: MockTripsService(),
+        tripsStorage: nil,
+        pointsService: MockPointsService()
+    ))
 }
