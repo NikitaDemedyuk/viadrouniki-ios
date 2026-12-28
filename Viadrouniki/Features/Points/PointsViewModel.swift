@@ -18,8 +18,9 @@ final class PointsViewModel {
     private(set) var state: LoadState<PointsContent> = .idle
     private let service: any PointsService
     private let delay: Duration
-    private var loadedSearch: String?
     var search = ""
+    @ObservationIgnored private var loadedSearch: String?
+    @ObservationIgnored private var latestRequestID = 0
 
     init(service: any PointsService, delay: Duration = .milliseconds(300)) {
         self.service = service
@@ -29,17 +30,32 @@ final class PointsViewModel {
     func loadFirstPage() async {
         loadedSearch = nil
         state = .loading
+
+        latestRequestID += 1
+        let requestID = latestRequestID
         let query = search
 
         do {
             let paginated = try await service.fetchPoints(page: 1, search: query)
+            guard requestID == latestRequestID else {
+                return
+            }
+
             var list = PagedList<Point>()
             list.append(paginated)
             loadedSearch = query
             state = .loaded(PointsContent(points: list, loadMoreState: .idle))
         } catch is CancellationError {
+            guard requestID == latestRequestID else {
+                return
+            }
+
             state = .idle
         } catch {
+            guard requestID == latestRequestID else {
+                return
+            }
+
             state = .failed(LoadError(error))
         }
     }

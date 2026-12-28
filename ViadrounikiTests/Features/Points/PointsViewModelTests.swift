@@ -59,4 +59,28 @@ struct PointsViewModelTests {
 
         #expect(service.requestedSearches == ["мир"])
     }
+
+    @Test func loadFirstPageIgnoresStaleResponse() async {
+        let service = ControlledPointsService()
+        service.holdsFirstPage = true
+        let viewModel = PointsViewModel(service: service, delay: .zero)
+
+        let first = Task { await viewModel.loadFirstPage() }
+        await Task.yield()
+        #expect(service.requestedSearches == [""])
+
+        viewModel.search = "мир"
+        await viewModel.searchChanged()
+        service.releaseFirstPage()
+        await first.value
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(content.points.items.count == 3)
+
+        await viewModel.searchChanged()
+        #expect(service.requestedSearches == ["", "мир"])
+    }
 }
