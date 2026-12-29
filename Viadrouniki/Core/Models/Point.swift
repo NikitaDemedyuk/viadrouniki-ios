@@ -26,7 +26,9 @@ nonisolated struct Point: Decodable, Hashable, Identifiable {
         case mainPhoto
         case tripsCount
     }
+}
 
+nonisolated extension Point {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(Int.self, forKey: .id)
