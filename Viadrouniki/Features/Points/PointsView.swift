@@ -48,7 +48,22 @@ struct PointsView: View {
                                     .listRowSeparator(.hidden)
                                     .listRowBackground(Color.clear)
                             }
-                        }
+
+                            if case let .failed(error) = content.loadMoreState {
+                                Section {
+                                    ErrorBanner(message: error.message) {
+                                        Task {
+                                            if let last = content.points.items.last {
+                                                await viewModel.loadMore(after: last)
+                                            }
+                                        }
+                                    }
+                                    .listRowInsets(EdgeInsets())
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                                }
+                            }
+                        }.listSectionSpacing(Spacing.sm)
                     }
                 case let .failed(error):
                     LoadErrorView(title: "Couldn't load points", message: error.message) {
