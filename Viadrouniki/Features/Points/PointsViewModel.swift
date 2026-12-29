@@ -19,6 +19,7 @@ final class PointsViewModel {
     private(set) var state: LoadState<PointsContent> = .idle
     private let service: any PointsService
     private let delay: Duration
+    private let prefetchDistance = 3
     var search = ""
     @ObservationIgnored private var loadedSearch: String?
     @ObservationIgnored private var latestRequestID = 0
@@ -72,5 +73,47 @@ final class PointsViewModel {
         }
 
         await loadFirstPage()
+    }
+
+    func loadMore(after point: Point) async {
+        guard case let .loaded(content) = state else {
+            return
+        }
+
+        if case .loading = content.loadMoreState {
+            return
+        }
+        guard content.points.hasMore else {
+            return
+        }
+        let lastPoints = content.points.items.suffix(prefetchDistance)
+        guard lastPoints.contains(where: { $0.id == point.id }) else {
+            return
+        }
+
+        guard let currentPage = content.points.meta?.currentPage else {
+            return
+        }
+
+        let nextPage = currentPage + 1
+        var updatedContent = content
+        updatedContent.loadMoreState = .loading
+        state = .loaded(updatedContent)
+
+        var points = content.points
+        let query = content.query
+
+        do {
+            let paginated = try await service.fetchPoints(page: nextPage, search: query)
+
+            points.append(paginated)
+            state = .loaded(PointsContent(points: points, loadMoreState: .idle, query: query))
+        } catch is CancellationError {
+            updatedContent.loadMoreState = .idle
+            state = .loaded(updatedContent)
+        } catch {
+            updatedContent.loadMoreState = .failed(LoadError(error))
+            state = .loaded(updatedContent)
+        }
     }
 }

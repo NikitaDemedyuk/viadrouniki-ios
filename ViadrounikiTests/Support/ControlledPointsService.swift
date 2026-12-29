@@ -1,12 +1,15 @@
+import Foundation
 @testable import Viadrouniki
 
 final class ControlledPointsService: PointsService {
     private(set) var requestedSearches: [String] = []
+    private(set) var requestedPages: [Int] = []
     var holdsFirstPage = false
     private var heldContinuation: CheckedContinuation<Void, Never>?
 
     func fetchPoints(page: Int, search: String) async throws -> Paginated<Point> {
         requestedSearches.append(search)
+        requestedPages.append(page)
 
         if holdsFirstPage {
             holdsFirstPage = false
@@ -18,6 +21,11 @@ final class ControlledPointsService: PointsService {
                 page: page,
                 search: search
             )
+        }
+
+        if page == 2 {
+            let data = try loadFixture("points-list-page-2")
+            return try JSONDecoder.api.decode(Paginated<Point>.self, from: data)
         }
 
         return try await MockPointsService().fetchPoints(page: page, search: search)
