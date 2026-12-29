@@ -3,6 +3,8 @@ import SwiftUI
 struct PointRowView: View {
     let point: Point
 
+    @Environment(\.redactionReasons) private var redactionReasons
+
     var body: some View {
         HStack(spacing: Spacing.sm) {
             pointRowViewImage
@@ -28,26 +30,30 @@ struct PointRowView: View {
 
     @ViewBuilder
     private var pointRowViewImage: some View {
-        if let mainPhoto = point.mainPhoto {
-            AsyncImage(url: mainPhoto.urlMobile) { phase in
-                switch phase {
-                case .empty:
-                    ZStack {
-                        Color.gray.opacity(0.5)
-                        ProgressView()
-                    }
-                case let .success(image):
-                    image
-                        .resizable()
-                        .scaledToFill()
-                case .failure:
-                    photoPlaceholder
-                @unknown default:
-                    photoPlaceholder
-                }
-            }
+        if redactionReasons.contains(.placeholder) {
+            Color.gray.opacity(0.3)
         } else {
-            photoPlaceholder
+            if let mainPhoto = point.mainPhoto {
+                AsyncImage(url: mainPhoto.urlMobile) { phase in
+                    switch phase {
+                    case .empty:
+                        ZStack {
+                            Color.gray.opacity(0.5)
+                            ProgressView()
+                        }
+                    case let .success(image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        photoPlaceholder
+                    @unknown default:
+                        photoPlaceholder
+                    }
+                }
+            } else {
+                photoPlaceholder
+            }
         }
     }
 
@@ -78,6 +84,20 @@ struct PointRowView: View {
 #Preview("Dark (Without main photo)") {
     List {
         PointRowView(point: Point.previewWithoutMainPhoto)
+            .preferredColorScheme(.dark)
+    }
+}
+
+#Preview("Placeholder (Light)") {
+    List {
+        PointRowView(point: Point.placeholder).redacted(reason: .placeholder)
+    }
+}
+
+#Preview("Placeholder (Dark)") {
+    List {
+        PointRowView(point: Point.placeholder)
+            .redacted(reason: .placeholder)
             .preferredColorScheme(.dark)
     }
 }

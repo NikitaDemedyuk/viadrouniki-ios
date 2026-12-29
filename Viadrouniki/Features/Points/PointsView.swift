@@ -12,52 +12,13 @@ struct PointsView: View {
             Group {
                 switch viewModel.state {
                 case .idle, .loading:
-                    ProgressView()
+                    loadingList()
                 case let .loaded(content):
                     if content.points.items.isEmpty {
-                        if content.query.isEmpty {
-                            ContentUnavailableView {
-                                Label("No points yet", systemImage: "mappin.and.ellipse")
-                            } description: {
-                                Text("Check back later.")
-                            }
-                        } else {
-                            ContentUnavailableView.search(text: content.query)
-                        }
-
+                        emptyView(query: content.query)
                     } else {
-                        List {
-                            ForEach(content.points.items) { point in
-                                PointRowView(point: point)
-                                    .onAppear {
-                                        Task {
-                                            await viewModel.loadMore(after: point)
-                                        }
-                                    }
-                            }
-
-                            if case .loading = content.loadMoreState {
-                                ProgressView()
-                                    .frame(maxWidth: .infinity)
-                                    .listRowSeparator(.hidden)
-                                    .listRowBackground(Color.clear)
-                            }
-
-                            if case let .failed(error) = content.loadMoreState {
-                                Section {
-                                    ErrorBanner(message: error.message) {
-                                        Task {
-                                            if let last = content.points.items.last {
-                                                await viewModel.loadMore(after: last)
-                                            }
-                                        }
-                                    }
-                                    .listRowInsets(EdgeInsets())
-                                    .listRowSeparator(.hidden)
-                                    .listRowBackground(Color.clear)
-                                }
-                            }
-                        }.listSectionSpacing(Spacing.sm)
+                        list(for: content)
+                            .listSectionSpacing(Spacing.sm)
                     }
                 case let .failed(error):
                     LoadErrorView(title: "Couldn't load points", message: error.message) {
@@ -74,6 +35,64 @@ struct PointsView: View {
                 placement: .navigationBarDrawer(displayMode: .always),
                 prompt: "Search points"
             )
+        }
+    }
+
+    private func list(for content: PointsContent) -> some View {
+        List {
+            ForEach(content.points.items) { point in
+                PointRowView(point: point)
+                    .onAppear {
+                        Task {
+                            await viewModel.loadMore(after: point)
+                        }
+                    }
+            }
+
+            if case .loading = content.loadMoreState {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+            }
+
+            if case let .failed(error) = content.loadMoreState {
+                Section {
+                    ErrorBanner(message: error.message) {
+                        Task {
+                            if let last = content.points.items.last {
+                                await viewModel.loadMore(after: last)
+                            }
+                        }
+                    }
+                    .listRowInsets(EdgeInsets())
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+            }
+        }
+    }
+
+    private func loadingList() -> some View {
+        List {
+            ForEach(0 ..< 8, id: \.self) { _ in
+                PointRowView(point: .placeholder)
+            }
+        }
+        .redacted(reason: .placeholder)
+        .accessibilityLabel("Loading points")
+    }
+
+    @ViewBuilder
+    private func emptyView(query: String) -> some View {
+        if query.isEmpty {
+            ContentUnavailableView {
+                Label("No points yet", systemImage: "mappin.and.ellipse")
+            } description: {
+                Text("Check back later.")
+            }
+        } else {
+            ContentUnavailableView.search(text: query)
         }
     }
 }

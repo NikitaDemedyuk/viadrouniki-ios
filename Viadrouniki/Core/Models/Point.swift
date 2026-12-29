@@ -62,3 +62,19 @@ nonisolated extension Point {
         longitude = longitudeValue
     }
 }
+
+nonisolated extension Point {
+    static let placeholder = Point(
+        id: 1369,
+        name: "\"Па-першае, я з Пінска...\"",
+        slug: "zubr",
+        type: AttractionType(name: "Памятник"),
+        address: "Петковичи, Барановичский район, Брестская область",
+        shortDescription: "Скульптура зубра у дороги",
+        pointDescription: "",
+        latitude: 53.29961,
+        longitude: 26.368282,
+        mainPhoto: nil,
+        tripsCount: 2
+    )
+}
