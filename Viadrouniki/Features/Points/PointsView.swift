@@ -35,6 +35,18 @@ struct PointsView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                 }
+                                .onAppear {
+                                    Task {
+                                        await viewModel.loadMore(after: point)
+                                    }
+                                }
+                            }
+
+                            if case .loading = content.loadMoreState {
+                                ProgressView()
+                                    .frame(maxWidth: .infinity)
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
                             }
                         }
                     }
