@@ -11,10 +11,16 @@ struct PointRowView: View {
             VStack(alignment: .leading) {
                 Text(point.name)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let type = point.type {
-                    Text(type.name)
+                    .lineLimit(1)
+                if let subtitle = PointRowData.makeSubtitle(
+                    typeName: point.type?.name,
+                    tripsCount: point.tripsCount,
+                    address: point.address
+                ) {
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
                 }
             }
         }
@@ -111,6 +117,6 @@ private extension Point {
         latitude: 53.29961,
         longitude: 26.368282,
         mainPhoto: nil,
-        tripsCount: 2
+        tripsCount: 0
     )
 }
