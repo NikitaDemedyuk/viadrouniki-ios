@@ -6,6 +6,7 @@ final class ControlledPointsService: PointsService {
     private(set) var requestedPages: [Int] = []
     var holdsFirstPage = false
     var holdsNextPage = false
+    var failsNextPage = false
     private var heldContinuation: CheckedContinuation<Void, Never>?
 
     func fetchPoints(page: Int, search: String) async throws -> Paginated<Point> {
@@ -29,6 +30,10 @@ final class ControlledPointsService: PointsService {
             await withCheckedContinuation { continuation in
                 heldContinuation = continuation
             }
+        }
+
+        if page > 1, failsNextPage {
+            throw APIError.server(status: 500, code: nil, message: "Boom")
         }
 
         if page == 2 {

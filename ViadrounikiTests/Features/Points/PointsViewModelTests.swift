@@ -136,4 +136,31 @@ struct PointsViewModelTests {
         #expect(updatedContent.points.items.count == 3)
         #expect(updatedContent.query == "world")
     }
+
+    @Test func loadMoreFailureKeepsPoints() async throws {
+        let service = ControlledPointsService()
+        let viewModel = PointsViewModel(service: service, delay: .zero)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        let lastPoint = try #require(content.points.items.last)
+        service.failsNextPage = true
+        await viewModel.loadMore(after: lastPoint)
+
+        guard case let .loaded(updatedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+
+        guard case let .failed(loadError) = updatedContent.loadMoreState else {
+            Issue.record("Expected .failed")
+            return
+        }
+        #expect(updatedContent.points.items.count == 3)
+        #expect(loadError.message == "Boom")
+        #expect(loadError.statusCode == 500)
+    }
 }
