@@ -45,6 +45,9 @@ final class PointsViewModel {
 
             var list = PagedList<Point>()
             list.append(paginated)
+            guard requestID == latestRequestID else {
+                return
+            }
             loadedSearch = query
             state = .loaded(PointsContent(points: list, loadMoreState: .idle, query: query))
         } catch is CancellationError {
@@ -83,9 +86,11 @@ final class PointsViewModel {
         if case .loading = content.loadMoreState {
             return
         }
+
         guard content.points.hasMore else {
             return
         }
+
         let lastPoints = content.points.items.suffix(prefetchDistance)
         guard lastPoints.contains(where: { $0.id == point.id }) else {
             return
@@ -102,16 +107,29 @@ final class PointsViewModel {
 
         var points = content.points
         let query = content.query
+        let requestID = latestRequestID
 
         do {
             let paginated = try await service.fetchPoints(page: nextPage, search: query)
 
             points.append(paginated)
+            guard requestID == latestRequestID else {
+                return
+            }
+
             state = .loaded(PointsContent(points: points, loadMoreState: .idle, query: query))
         } catch is CancellationError {
+            guard requestID == latestRequestID else {
+                return
+            }
+
             updatedContent.loadMoreState = .idle
             state = .loaded(updatedContent)
         } catch {
+            guard requestID == latestRequestID else {
+                return
+            }
+
             updatedContent.loadMoreState = .failed(LoadError(error))
             state = .loaded(updatedContent)
         }

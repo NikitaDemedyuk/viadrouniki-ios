@@ -5,6 +5,7 @@ final class ControlledPointsService: PointsService {
     private(set) var requestedSearches: [String] = []
     private(set) var requestedPages: [Int] = []
     var holdsFirstPage = false
+    var holdsNextPage = false
     private var heldContinuation: CheckedContinuation<Void, Never>?
 
     func fetchPoints(page: Int, search: String) async throws -> Paginated<Point> {
@@ -23,6 +24,13 @@ final class ControlledPointsService: PointsService {
             )
         }
 
+        if page > 1, holdsNextPage {
+            holdsNextPage = false
+            await withCheckedContinuation { continuation in
+                heldContinuation = continuation
+            }
+        }
+
         if page == 2 {
             let data = try loadFixture("points-list-page-2")
             return try JSONDecoder.api.decode(Paginated<Point>.self, from: data)
@@ -32,6 +40,11 @@ final class ControlledPointsService: PointsService {
     }
 
     func releaseFirstPage() {
+        heldContinuation?.resume()
+        heldContinuation = nil
+    }
+
+    func releaseNextPage() {
         heldContinuation?.resume()
         heldContinuation = nil
     }

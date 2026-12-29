@@ -87,12 +87,10 @@ struct PointsViewModelTests {
     }
 
     @Test func loadMoreAppendsNextPage() async throws {
-        // Дано: загружена первая страница
         let service = ControlledPointsService()
         let viewModel = PointsViewModel(service: service, delay: .zero)
         await viewModel.loadFirstPage()
 
-        // Когда: loadMore после последней точки
         guard case let .loaded(content) = viewModel.state else {
             Issue.record("Expected .loaded")
             return
@@ -101,7 +99,6 @@ struct PointsViewModelTests {
         let lastPoint = try #require(content.points.items.last)
         await viewModel.loadMore(after: lastPoint)
 
-        // Тогда: 6 точек, запрошены страницы [1, 2]
         guard case let .loaded(updatedContent) = viewModel.state else {
             Issue.record("Expected .loaded")
             return
@@ -109,5 +106,34 @@ struct PointsViewModelTests {
 
         #expect(updatedContent.points.items.count == 6)
         #expect(service.requestedPages == [1, 2])
+    }
+
+    @Test func loadMoreIgnoresStaleNextPage() async throws {
+        let service = ControlledPointsService()
+        let viewModel = PointsViewModel(service: service, delay: .zero)
+        await viewModel.loadFirstPage()
+
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        let lastPoint = try #require(content.points.items.last)
+        service.holdsNextPage = true
+
+        let first = Task { await viewModel.loadMore(after: lastPoint) }
+        await Task.yield()
+        #expect(service.requestedPages == [1, 2])
+
+        viewModel.search = "world"
+        await viewModel.searchChanged()
+        service.releaseNextPage()
+        await first.value
+
+        guard case let .loaded(updatedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(updatedContent.points.items.count == 3)
+        #expect(updatedContent.query == "world")
     }
 }
