@@ -15,11 +15,16 @@ struct PointsView: View {
                     ProgressView()
                 case let .loaded(content):
                     if content.points.items.isEmpty {
-                        ContentUnavailableView {
-                            Label("No points yet", systemImage: "mappin.and.ellipse")
-                        } description: {
-                            Text("Check back later.")
+                        if content.query.isEmpty {
+                            ContentUnavailableView {
+                                Label("No points yet", systemImage: "mappin.and.ellipse")
+                            } description: {
+                                Text("Check back later.")
+                            }
+                        } else {
+                            ContentUnavailableView.search(text: content.query)
                         }
+
                     } else {
                         List {
                             ForEach(content.points.items) { point in
@@ -46,7 +51,7 @@ struct PointsView: View {
             .searchable(
                 text: $viewModel.search,
                 placement: .navigationBarDrawer(displayMode: .always),
-                prompt: "Поиск по точкам"
+                prompt: "Search points"
             )
         }
     }

@@ -19,6 +19,7 @@ struct PointsViewModelTests {
 
     @Test func loadFirstPageWithNoPointsIsLoadedAndEmpty() async {
         let viewModel = PointsViewModel(service: MockPointsService(behavior: .empty))
+        viewModel.search = "abc"
 
         await viewModel.loadFirstPage()
 
@@ -28,6 +29,7 @@ struct PointsViewModelTests {
         }
         #expect(content.points.items.isEmpty)
         #expect(!content.points.hasMore)
+        #expect(content.query == "abc")
     }
 
     @Test func loadFirstPageFailureSetsFailedState() async {

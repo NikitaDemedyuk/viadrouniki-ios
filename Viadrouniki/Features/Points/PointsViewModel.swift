@@ -11,6 +11,7 @@ struct PointsContent {
     var points: PagedList<Point>
     var loadMoreState: LoadMorePointsState
     var refreshError: LoadError?
+    var query: String
 }
 
 @Observable
@@ -44,7 +45,7 @@ final class PointsViewModel {
             var list = PagedList<Point>()
             list.append(paginated)
             loadedSearch = query
-            state = .loaded(PointsContent(points: list, loadMoreState: .idle))
+            state = .loaded(PointsContent(points: list, loadMoreState: .idle, query: query))
         } catch is CancellationError {
             guard requestID == latestRequestID else {
                 return
