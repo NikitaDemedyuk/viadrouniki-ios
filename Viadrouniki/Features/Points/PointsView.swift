@@ -28,18 +28,12 @@ struct PointsView: View {
                     } else {
                         List {
                             ForEach(content.points.items) { point in
-                                VStack(alignment: .leading) {
-                                    Text(point.name)
-                                    if let type = point.type {
-                                        Text(type.name).font(.subheadline)
-                                            .foregroundStyle(.secondary)
+                                PointRowView(point: point)
+                                    .onAppear {
+                                        Task {
+                                            await viewModel.loadMore(after: point)
+                                        }
                                     }
-                                }
-                                .onAppear {
-                                    Task {
-                                        await viewModel.loadMore(after: point)
-                                    }
-                                }
                             }
 
                             if case .loading = content.loadMoreState {
