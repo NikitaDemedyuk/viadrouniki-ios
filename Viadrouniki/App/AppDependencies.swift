@@ -3,6 +3,7 @@ import Foundation
 nonisolated struct AppDependencies {
     let tripsService: any TripsService
     let tripsStorage: (any TripsStorage)?
+    let pointsService: any PointsService
 
     static func live() -> AppDependencies {
         guard let url = URL(string: "https://api.viadrouniki.by/v1") else {
@@ -16,6 +17,13 @@ nonisolated struct AppDependencies {
 
         let liveTripsService = LiveTripsService(httpClient: httpClient)
         let coreDataTripsStorage = CoreDataTripsStorage()
-        return AppDependencies(tripsService: liveTripsService, tripsStorage: coreDataTripsStorage)
+
+        let livePointsService = LivePointsService(httpClient: httpClient)
+
+        return AppDependencies(
+            tripsService: liveTripsService,
+            tripsStorage: coreDataTripsStorage,
+            pointsService: livePointsService
+        )
     }
 }

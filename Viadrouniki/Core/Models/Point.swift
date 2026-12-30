@@ -26,7 +26,9 @@ nonisolated struct Point: Decodable, Hashable, Identifiable {
         case mainPhoto
         case tripsCount
     }
+}
 
+nonisolated extension Point {
     init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(Int.self, forKey: .id)
@@ -59,4 +61,20 @@ nonisolated struct Point: Decodable, Hashable, Identifiable {
         }
         longitude = longitudeValue
     }
+}
+
+nonisolated extension Point {
+    static let placeholder = Point(
+        id: 1369,
+        name: "\"Па-першае, я з Пінска...\"",
+        slug: "zubr",
+        type: AttractionType(name: "Памятник"),
+        address: "Петковичи, Барановичский район, Брестская область",
+        shortDescription: "Скульптура зубра у дороги",
+        pointDescription: "",
+        latitude: 53.29961,
+        longitude: 26.368282,
+        mainPhoto: nil,
+        tripsCount: 2
+    )
 }

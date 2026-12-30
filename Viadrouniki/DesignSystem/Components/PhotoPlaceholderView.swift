@@ -1,10 +1,13 @@
 import SwiftUI
 
 struct PhotoPlaceholderView: View {
+    var systemImageSize: CGFloat = 40
+
     var body: some View {
         ZStack {
             Color(.photoPlaceholder)
-            Image(systemName: "photo").foregroundStyle(.white.opacity(0.6)).font(.system(size: 40))
+            Image(systemName: "photo").foregroundStyle(.white.opacity(0.6))
+                .font(.system(size: systemImageSize))
                 .accessibilityHidden(true)
         }
     }

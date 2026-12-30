@@ -67,7 +67,7 @@ struct TripsView: View {
     private func list(for content: TripsContent) -> some View {
         List {
             if let error = content.refreshError {
-                TripsErrorBanner(message: error.message) {
+                ErrorBanner(message: error.message) {
                     Task {
                         await viewModel.refresh()
                     }
@@ -100,7 +100,7 @@ struct TripsView: View {
             }
 
             if case let .failed(error) = content.loadMoreState {
-                TripsErrorBanner(message: error.message) {
+                ErrorBanner(message: error.message) {
                     Task {
                         if let last = content.trips.items.last {
                             await viewModel.loadMore(after: last)
@@ -142,29 +142,6 @@ struct TripsView: View {
     }
 }
 
-private struct TripsErrorBanner: View {
-    let message: String
-    let onRetry: () -> Void
-
-    var body: some View {
-        HStack(spacing: Spacing.sm) {
-            Image(systemName: "exclamationmark.circle").foregroundStyle(Color("error"))
-            Text(verbatim: message)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .font(.subheadline)
-            Button("Retry") {
-                onRetry()
-            }
-        }
-        .padding(.horizontal, Spacing.md)
-        .padding(.vertical, Spacing.sm)
-        .background(
-            Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: Radius.card)
-        )
-    }
-}
-
 #Preview("Loaded (Light)") {
     TripsView(tripsService: MockTripsService())
 }
@@ -191,13 +168,4 @@ private struct TripsErrorBanner: View {
 
 #Preview("Loading (Dark)") {
     TripsView(tripsService: MockTripsService(behavior: .loading)).preferredColorScheme(.dark)
-}
-
-#Preview("Banner") {
-    TripsErrorBanner(
-        message: "Check your internet connection and try again.",
-        onRetry: {
-            print("Pressed")
-        }
-    )
 }
