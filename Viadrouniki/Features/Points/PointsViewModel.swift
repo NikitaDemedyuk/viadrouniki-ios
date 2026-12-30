@@ -48,6 +48,7 @@ final class PointsViewModel {
             guard requestID == latestRequestID else {
                 return
             }
+
             loadedSearch = query
             state = .loaded(PointsContent(points: list, loadMoreState: .idle, query: query))
         } catch is CancellationError {
