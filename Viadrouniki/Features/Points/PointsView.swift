@@ -75,7 +75,7 @@ struct PointsView: View {
 
     private func loadingList() -> some View {
         List {
-            ForEach(0 ..< 8, id: \.self) { _ in
+            ForEach(0 ..< 20, id: \.self) { _ in
                 PointRowView(point: .placeholder)
             }
         }
