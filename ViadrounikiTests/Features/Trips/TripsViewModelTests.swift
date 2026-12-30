@@ -437,6 +437,35 @@ struct TripsViewModelTests {
         #expect(service.requestedPages == [1, 2])
     }
 
+    @Test func loadMoreIgnoresStaleNextPageAfterRefresh() async throws {
+        let page1 = try makeTripsPage(fixture: "trips-list")
+        let page2 = try makeTripsPage(fixture: "trips-list-page-2")
+        let service = ControlledTripsService(tripsResult: .success(page1))
+        let viewModel = TripsViewModel(service: service)
+        await viewModel.loadFirstPage()
+        guard case let .loaded(content) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        let lastTrip = try #require(content.trips.items.last)
+        service.resultsByPage[2] = .success(page2)
+        service.holdsNextPage = true
+
+        let first = Task { await viewModel.loadMore(after: lastTrip) }
+        await Task.yield()
+        #expect(service.requestedPages == [1, 2])
+        service.resultsByPage[1] = .success(page2)
+        await viewModel.refresh()
+        service.releaseFirstPage()
+        await first.value
+
+        guard case let .loaded(updatedContent) = viewModel.state else {
+            Issue.record("Expected .loaded")
+            return
+        }
+        #expect(updatedContent.trips.items == page2.data)
+    }
+
     @Test func loadFirstPageFailureKeepsStoredTrips() async throws {
         let page1 = try makeTripsPage(fixture: "trips-list")
 
