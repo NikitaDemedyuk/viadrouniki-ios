@@ -10,7 +10,6 @@ enum LoadMorePointsState {
 struct PointsContent {
     var points: PagedList<Point>
     var loadMoreState: LoadMorePointsState
-    var refreshError: LoadError?
     var query: String
 }
 
@@ -45,10 +44,6 @@ final class PointsViewModel {
 
             var list = PagedList<Point>()
             list.append(paginated)
-            guard requestID == latestRequestID else {
-                return
-            }
-
             loadedSearch = query
             state = .loaded(PointsContent(points: list, loadMoreState: .idle, query: query))
         } catch is CancellationError {
