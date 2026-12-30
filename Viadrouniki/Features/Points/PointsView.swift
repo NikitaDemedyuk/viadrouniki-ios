@@ -102,7 +102,8 @@ struct PointsView: View {
 }
 
 #Preview("Loaded (Dark)") {
-    PointsView(pointsService: MockPointsService()).preferredColorScheme(.dark)
+    PointsView(pointsService: MockPointsService())
+        .preferredColorScheme(.dark)
 }
 
 #Preview("Error") {
@@ -122,5 +123,6 @@ struct PointsView: View {
 }
 
 #Preview("Loading (Dark)") {
-    PointsView(pointsService: MockPointsService(behavior: .loading)).preferredColorScheme(.dark)
+    PointsView(pointsService: MockPointsService(behavior: .loading))
+        .preferredColorScheme(.dark)
 }
