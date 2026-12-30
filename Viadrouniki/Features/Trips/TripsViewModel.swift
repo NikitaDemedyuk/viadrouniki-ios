@@ -115,24 +115,34 @@ final class TripsViewModel {
 
         do {
             let paginated = try await service.fetchTrips(page: nextPage, sortOrder: order)
-            guard order == loadedSortOrder else {
+            guard canApplyNextPage(to: content.trips, order: order) else {
                 return
             }
+
             trips.append(paginated)
             state = .loaded(TripsContent(trips: trips, loadMoreState: .idle))
         } catch is CancellationError {
-            guard order == loadedSortOrder else {
+            guard canApplyNextPage(to: content.trips, order: order) else {
                 return
             }
+
             updatedContent.loadMoreState = .idle
             state = .loaded(updatedContent)
         } catch {
-            guard order == loadedSortOrder else {
+            guard canApplyNextPage(to: content.trips, order: order) else {
                 return
             }
+
             updatedContent.loadMoreState = .failed(LoadError(error))
             state = .loaded(updatedContent)
         }
+    }
+
+    private func canApplyNextPage(to trips: PagedList<Trip>, order: TripSortOrder) -> Bool {
+        guard order == loadedSortOrder, case let .loaded(current) = state else {
+            return false
+        }
+        return current.trips == trips
     }
 
     func refresh() async {
