@@ -90,7 +90,8 @@ struct PointRowView: View {
 
 #Preview("Placeholder (Light)") {
     List {
-        PointRowView(point: Point.placeholder).redacted(reason: .placeholder)
+        PointRowView(point: Point.placeholder)
+            .redacted(reason: .placeholder)
     }
 }
 
