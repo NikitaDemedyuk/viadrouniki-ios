@@ -22,6 +22,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1104509530E7D71400A846A8 /* Exceptions for "Viadrouniki" folder in "Viadrouniki" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 114A576330893E4A00ED0C08 /* Viadrouniki */;
+		};
 		111D92E730C05A6A00D33B0F /* Exceptions for "Viadrouniki" folder in "ViadrounikiTests" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -43,6 +50,7 @@
 		114A576630893E4A00ED0C08 /* Viadrouniki */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
+				1104509530E7D71400A846A8 /* Exceptions for "Viadrouniki" folder in "Viadrouniki" target */,
 				111D92E730C05A6A00D33B0F /* Exceptions for "Viadrouniki" folder in "ViadrounikiTests" target */,
 			);
 			path = Viadrouniki;
@@ -371,10 +379,10 @@
 				DEVELOPMENT_TEAM = HWG25L3MNF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Viadrouniki/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Вядроўнікі";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
@@ -404,10 +412,10 @@
 				DEVELOPMENT_TEAM = HWG25L3MNF;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Viadrouniki/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Вядроўнікі";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
